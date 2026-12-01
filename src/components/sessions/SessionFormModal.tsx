@@ -6,7 +6,7 @@ import { useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } fr
 import type { AmbassadorSession, SessionFile } from '../../types';
 import { DatePicker } from '../DatePicker';
 import { NumberStepper } from '../NumberStepper';
-import { PAST_SESSIONS } from '../pastSessions';
+import { PAST_SESSIONS, type PastSession } from '../pastSessions';
 import { SelectDropdown } from '../SelectDropdown';
 import {
   formatFileSize,
@@ -25,13 +25,20 @@ interface SessionFormModalProps {
   onSaveSession: (session: AmbassadorSession, proofVideoFile?: File) => Promise<void>;
   onClose: () => void;
   toolSuggestions: string[];
+  pastSessions?: PastSession[];
 }
 
 const labelClass = 'block text-sm font-medium text-gray-700 mb-1';
 const sectionTitleClass = 'text-2xs font-semibold text-gray-400';
 const toMb = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1);
 
-export function SessionFormModal({ form, onSaveSession, onClose, toolSuggestions }: SessionFormModalProps) {
+export function SessionFormModal({
+  form,
+  onSaveSession,
+  onClose,
+  toolSuggestions,
+  pastSessions = PAST_SESSIONS,
+}: SessionFormModalProps) {
   const toast = useToast();
   const { formData, setFormData, videoFile, videoPreviewUrl } = form;
   const labels = sessionTypeLabels(formData);
@@ -160,7 +167,7 @@ export function SessionFormModal({ form, onSaveSession, onClose, toolSuggestions
     }
   };
 
-  const linkedPast = findPastSession(formData.pastSessionId);
+  const linkedPast = findPastSession(formData.pastSessionId, pastSessions);
   const proofVideoSrc = videoPreviewUrl ?? (formData.proofMediaType === 'video' ? formData.proofImage : undefined);
 
   return (
@@ -181,7 +188,8 @@ export function SessionFormModal({ form, onSaveSession, onClose, toolSuggestions
             <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-primary/5 border border-primary/20 text-xs text-gray-700">
               <History aria-hidden="true" className="w-4 h-4 text-primary shrink-0" />
               <span className="flex-1 min-w-0">
-                Encontro oficial do Acervo: <strong className="font-semibold">{pastSessionTitle(linkedPast)}</strong>
+                {linkedPast.custom ? 'Encontro do Acervo' : 'Encontro oficial do Acervo'}:{' '}
+                <strong className="font-semibold">{pastSessionTitle(linkedPast)}</strong>
               </span>
               <button
                 type="button"
@@ -243,7 +251,6 @@ export function SessionFormModal({ form, onSaveSession, onClose, toolSuggestions
                 id="session-form-date"
                 value={formData.date || ''}
                 onChange={(date) => setFormData({ ...formData, date })}
-                placeholder="Selecione"
               />
             </div>
             <div>
@@ -254,7 +261,6 @@ export function SessionFormModal({ form, onSaveSession, onClose, toolSuggestions
                 id="session-form-duration"
                 min={0}
                 step={15}
-                placeholder="—"
                 value={formData.durationMinutes}
                 onChange={(minutes) => setFormData({ ...formData, durationMinutes: minutes || undefined })}
                 onClear={() => setFormData({ ...formData, durationMinutes: undefined })}
@@ -272,9 +278,8 @@ export function SessionFormModal({ form, onSaveSession, onClose, toolSuggestions
               <SelectDropdown
                 id="session-form-past"
                 value=""
-                placeholder="Vincular a um encontro oficial"
                 ariaLabel="Vincular a um encontro do Acervo"
-                options={PAST_SESSIONS.map((p) => ({ value: p.id, label: `${pastSessionTitle(p)} · ${p.date}` }))}
+                options={pastSessions.map((p) => ({ value: p.id, label: `${pastSessionTitle(p)} · ${p.date}` }))}
                 onChange={(id) => setFormData((prev) => ({ ...prev, pastSessionId: id }))}
               />
             </div>
@@ -376,7 +381,6 @@ export function SessionFormModal({ form, onSaveSession, onClose, toolSuggestions
               <NumberStepper
                 id="session-form-score"
                 min={0}
-                placeholder="—"
                 value={formData.score}
                 onChange={(score) => setFormData({ ...formData, score })}
                 onClear={() => setFormData({ ...formData, score: undefined })}
@@ -393,7 +397,6 @@ export function SessionFormModal({ form, onSaveSession, onClose, toolSuggestions
               rows={4}
               value={formData.notes || ''}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              placeholder="Principais aprendizados, links, próximos passos…"
               className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-gray-200 bg-gray-50 resize-y placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-success/30"
             />
             <p className="mt-1 text-2xs text-gray-400">Aceita markdown: **negrito**, listas com -, links.</p>

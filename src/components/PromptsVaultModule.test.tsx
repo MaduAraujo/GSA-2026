@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useEffect, type ReactNode } from 'react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToastProvider } from '../app/ToastProvider';
+import { UiProviders } from '../test/render';
 import { PromptsVaultModule } from './PromptsVaultModule';
 import { type PromptItem } from '../types';
 import { makePrompt } from '../test/factories';
@@ -43,10 +43,10 @@ function renderModule(
   };
   const wrapper = ({ children }: { children: ReactNode }) => (
     <MemoryRouter initialEntries={[initialUrl]}>
-      <ToastProvider>
+      <UiProviders>
         {children}
         <LocationSpy />
-      </ToastProvider>
+      </UiProviders>
     </MemoryRouter>
   );
   render(<PromptsVaultModule {...props} />, { wrapper });
@@ -185,27 +185,30 @@ describe('PromptsVaultModule', () => {
     expect(saved.recommendedModel).toBe('gemini-3.7-flash');
   });
 
-  it('hides a deleted prompt right away and only deletes it once the undo toast closes', async () => {
+  it('deletes a prompt only after the user confirms', async () => {
     const user = userEvent.setup();
     const { onDeletePrompt } = renderModule({ prompts: [makePrompt({ id: 'p1', title: 'Prompt X' })] });
 
     await user.click(screen.getByLabelText('Mais ações para Prompt X'));
     await user.click(screen.getByRole('menuitem', { name: 'Excluir' }));
-    expect(screen.queryByText('Prompt X')).not.toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Prompt excluído');
+    const confirmDialog = screen.getByRole('dialog', { name: 'Excluir prompt?' });
+    expect(confirmDialog).toHaveTextContent('Você vai excluir "Prompt X"');
     expect(onDeletePrompt).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole('button', { name: 'Fechar notificação' }));
+    await user.click(within(confirmDialog).getByRole('button', { name: 'Excluir' }));
     await waitFor(() => expect(onDeletePrompt).toHaveBeenCalledWith('p1'));
+    expect(screen.getByRole('status')).toHaveTextContent('Prompt excluído');
   });
 
-  it('brings a deleted prompt back when the user clicks "Desfazer"', async () => {
+  it('keeps the prompt when the user cancels the confirmation', async () => {
     const user = userEvent.setup();
     const { onDeletePrompt } = renderModule({ prompts: [makePrompt({ title: 'Prompt X' })] });
 
     await user.click(screen.getByLabelText('Mais ações para Prompt X'));
     await user.click(screen.getByRole('menuitem', { name: 'Excluir' }));
-    await user.click(screen.getByRole('button', { name: 'Desfazer' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Excluir prompt?' })).getByRole('button', { name: 'Cancelar' }),
+    );
 
     expect(screen.getByText('Prompt X')).toBeInTheDocument();
     expect(onDeletePrompt).not.toHaveBeenCalled();
@@ -674,7 +677,7 @@ describe('PromptsVaultModule', () => {
       vi.unstubAllGlobals();
     });
 
-    it('deletes a library document with an undo toast instead of a browser confirm', async () => {
+    it('asks for an in-app confirmation before deleting a library document', async () => {
       const user = userEvent.setup();
       const confirmSpy = vi.spyOn(window, 'confirm');
       const onDeletePromptDoc = vi.fn().mockResolvedValue(undefined);
@@ -686,11 +689,17 @@ describe('PromptsVaultModule', () => {
       });
       await user.click(screen.getByLabelText('Documentos para teste'));
       await user.click(screen.getByLabelText('Excluir guia.pdf'));
-
-      expect(screen.queryByText('guia.pdf')).not.toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'Desfazer' }));
+      await user.click(
+        within(screen.getByRole('dialog', { name: 'Excluir documento?' })).getByRole('button', { name: 'Cancelar' }),
+      );
       expect(screen.getByText('guia.pdf')).toBeInTheDocument();
       expect(onDeletePromptDoc).not.toHaveBeenCalled();
+
+      await user.click(screen.getByLabelText('Excluir guia.pdf'));
+      await user.click(
+        within(screen.getByRole('dialog', { name: 'Excluir documento?' })).getByRole('button', { name: 'Excluir' }),
+      );
+      await waitFor(() => expect(onDeletePromptDoc).toHaveBeenCalledWith('d1'));
       expect(confirmSpy).not.toHaveBeenCalled();
       confirmSpy.mockRestore();
     });

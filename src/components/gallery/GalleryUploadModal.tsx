@@ -396,7 +396,6 @@ export function GalleryUploadModal({ photo, categories, onSave, onClose }: Galle
                           value={item.caption}
                           onChange={(e) => updateItem(item.id, { caption: e.target.value })}
                           disabled={isSaving || item.status === 'done'}
-                          placeholder="Legenda (opcional)"
                           aria-label={`Legenda de ${item.file.name}`}
                           className="w-full px-2.5 py-1.5 rounded-lg text-sm border border-gray-200 bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/30 focus:border-danger disabled:opacity-60"
                         />
@@ -455,7 +454,6 @@ export function GalleryUploadModal({ photo, categories, onSave, onClose }: Galle
                 list="gallery-category-suggestions"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                placeholder="Ex.: Workshop"
                 className={textInput}
               />
               {categories.length > 0 && (
@@ -471,12 +469,7 @@ export function GalleryUploadModal({ photo, categories, onSave, onClose }: Galle
               <label htmlFor="gallery-form-date" className={fieldLabel}>
                 Data
               </label>
-              <DatePicker
-                id="gallery-form-date"
-                value={date}
-                onChange={setDate}
-                placeholder={isEditing ? 'Selecione' : 'Detectada no arquivo'}
-              />
+              <DatePicker id="gallery-form-date" value={date} onChange={setDate} />
             </div>
           </div>
           {!isEditing && items.length > 0 && (

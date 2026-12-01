@@ -1,5 +1,9 @@
+export const PAST_SESSION_ROLES = ['Team Leader', 'Team Leaders', 'Creator', 'Googler'] as const;
+
+export type PastSessionRole = (typeof PAST_SESSION_ROLES)[number];
+
 export interface PastSessionPerson {
-  role: 'Team Leader' | 'Team Leaders' | 'Creator' | 'Googler';
+  role: PastSessionRole;
   names: string;
 }
 
@@ -9,7 +13,20 @@ export interface PastSession {
   series?: string;
   date: string;
   people: PastSessionPerson[];
+  custom?: boolean;
 }
+
+export interface NewPastSessionInput {
+  title: string;
+  series?: string;
+  date: string;
+  people: PastSessionPerson[];
+}
+
+export const isPastSessionRole = (value: unknown): value is PastSessionRole =>
+  typeof value === 'string' && (PAST_SESSION_ROLES as readonly string[]).includes(value);
+
+export const mergePastSessions = (custom: PastSession[] = []): PastSession[] => [...PAST_SESSIONS, ...custom];
 
 export const PAST_SESSIONS: PastSession[] = [
   {

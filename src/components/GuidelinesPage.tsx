@@ -163,6 +163,7 @@ export const GuidelinesPage: React.FC = () => (
         icon={ScrollText}
         headingId="guidelines-heading"
         title="Combinados que fazem a diferença para a nossa comunidade funcionar bem"
+        descriptionAlign="left"
         description="Para que a experiência do Programa de Embaixadores Estudantis Google seja segura, respeitosa e positiva para todo mundo, alguns combinados precisam acompanhar a jornada do início ao fim. Vale conhecer, respeitar e ajudar a fortalecer essas boas práticas:"
       />
     </header>

@@ -13,9 +13,18 @@ interface PageIntroProps {
   title: string;
   tagline?: string;
   description?: ReactNode;
+  descriptionAlign?: 'center' | 'left';
 }
 
-export function PageIntro({ icon: Icon, tone = 'primary', headingId, title, tagline, description }: PageIntroProps) {
+export function PageIntro({
+  icon: Icon,
+  tone = 'primary',
+  headingId,
+  title,
+  tagline,
+  description,
+  descriptionAlign = 'center',
+}: PageIntroProps) {
   const colors = TONES[tone];
   return (
     <div className="text-center">
@@ -26,7 +35,13 @@ export function PageIntro({ icon: Icon, tone = 'primary', headingId, title, tagl
         {title}
       </h1>
       {tagline && <p className="mt-3 text-lg font-semibold text-primary">{tagline}</p>}
-      {description && <p className="mt-4 text-base leading-relaxed text-gray-600 dark:text-gray-300">{description}</p>}
+      {description && (
+        <p
+          className={`mt-4 text-base leading-relaxed ${descriptionAlign === 'left' ? 'text-left' : ''} text-gray-600 dark:text-gray-300`}
+        >
+          {description}
+        </p>
+      )}
     </div>
   );
 }

@@ -142,7 +142,8 @@ export function pastSessionType(past: PastSession): SessionType {
 
 export const pastSessionTitle = (past: PastSession) => (past.series ? `${past.series}: ${past.title}` : past.title);
 
-export const findPastSession = (id?: string) => (id ? PAST_SESSIONS.find((p) => p.id === id) : undefined);
+export const findPastSession = (id?: string, list: PastSession[] = PAST_SESSIONS) =>
+  id ? list.find((p) => p.id === id) : undefined;
 
 export function draftFromPastSession(past: PastSession): Partial<AmbassadorSession> {
   return {

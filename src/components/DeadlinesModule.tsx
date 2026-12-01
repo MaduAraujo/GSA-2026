@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useUndoableDelete } from '../hooks/useUndoableDelete';
+import { useConfirmedDelete } from '../hooks/useConfirmedDelete';
 import { useToast } from '../app/ToastProvider';
 import { ActionMenu } from './ActionMenu';
 import { EmptyState, NoResults } from './ui/EmptyState';
@@ -196,8 +196,10 @@ export const DeadlinesModule: React.FC<DeadlinesModuleProps> = ({
   onDeleteDeadline,
 }) => {
   const toast = useToast();
-  const pendingDelete = useUndoableDelete<ProgramDeadline>({
+  const pendingDelete = useConfirmedDelete<ProgramDeadline>({
     commit: (x) => onDeleteDeadline(x.id),
+    title: 'Excluir prazo?',
+    itemName: (d) => d.title,
     message: 'Prazo excluído.',
     errorMessage: 'Não foi possível excluir o prazo. Tente novamente.',
   });

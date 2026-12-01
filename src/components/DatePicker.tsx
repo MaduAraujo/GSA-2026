@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useEffectEvent } from 'react';
 import { formatDateBR, toISODate } from '../utils/date';
+import { getBoundsRect } from '../utils/popupBounds';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface DatePickerProps {
@@ -39,25 +40,12 @@ function parseISODate(value: string): Date | null {
   return new Date(year, month - 1, day);
 }
 
-function getBoundsRect(el: HTMLElement | null): { top: number; left: number; right: number; bottom: number } {
-  let node = el?.parentElement || null;
-  while (node && node !== document.body) {
-    const overflowY = window.getComputedStyle(node).overflowY;
-    if (overflowY === 'auto' || overflowY === 'hidden' || overflowY === 'scroll') {
-      const rect = node.getBoundingClientRect();
-      return { top: rect.top, left: rect.left, right: rect.right, bottom: rect.bottom };
-    }
-    node = node.parentElement;
-  }
-  return { top: 0, left: 0, right: window.innerWidth, bottom: window.innerHeight };
-}
-
 export const DatePicker: React.FC<DatePickerProps> = ({
   id,
   value,
   onChange,
   align = 'left',
-  placeholder = 'Selecionar data',
+  placeholder = '',
   open,
   onOpenChange,
 }) => {

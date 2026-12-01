@@ -1,16 +1,30 @@
 import React, { useRef, useState } from 'react';
-import { CalendarDays, CheckCircle2, Eye, History, Loader2, PlusCircle, Upload, UserRound, Users } from 'lucide-react';
+import {
+  CalendarDays,
+  CheckCircle2,
+  Eye,
+  History,
+  Loader2,
+  Plus,
+  PlusCircle,
+  Trash2,
+  Upload,
+  UserRound,
+  Users,
+} from 'lucide-react';
 import { useNavigate } from 'react-router';
+import { useConfirm } from '../app/ConfirmProvider';
+import { useToast } from '../app/ToastProvider';
 import { useCollection, useCollectionMutation } from '../data/queries';
 import { TAB_PATHS } from '../routes';
 import { SupabaseStorageService as Storage } from '../services/supabaseStorage';
 import type { SessionSummary } from '../types';
-import { PAST_SESSIONS, type PastSession } from './pastSessions';
+import { ActionMenu } from './ActionMenu';
+import { MAX_SUMMARY_SIZE_BYTES, PastSessionFormModal, SUMMARY_ACCEPT } from './acervo/PastSessionFormModal';
+import { mergePastSessions, type NewPastSessionInput, type PastSession } from './pastSessions';
 import { pastSessionType } from './sessions/sessionView';
+import { buttonClasses } from './ui/buttonClasses';
 import { PageIntro } from './ui/PageIntro';
-
-const MAX_SUMMARY_SIZE_BYTES = 50 * 1024 * 1024;
-const SUMMARY_ACCEPT = '.pdf,.doc,.docx,.txt,.md,image/*';
 
 interface SummaryActionProps {
   session: PastSession;
@@ -109,6 +123,9 @@ interface PastSessionsListProps {
   summaries: SessionSummary[];
   isLoading: boolean;
   onUpload: (sessionId: string, file: File) => Promise<void>;
+  customSessions?: PastSession[];
+  onCreate?: (input: NewPastSessionInput, summaryFile?: File) => Promise<void>;
+  onDelete?: (session: PastSession) => void;
   registeredRecords?: Map<string, string>;
   onRegister?: (pastSessionId: string) => void;
   onOpenRecord?: (recordId: string) => void;
@@ -150,11 +167,16 @@ export const PastSessionsList: React.FC<PastSessionsListProps> = ({
   summaries,
   isLoading,
   onUpload,
+  customSessions,
+  onCreate,
+  onDelete,
   registeredRecords,
   onRegister,
   onOpenRecord,
 }) => {
   const summaryBySession = new Map(summaries.map((s) => [s.sessionId, s]));
+  const sessions = mergePastSessions(customSessions);
+  const [isCreating, setIsCreating] = useState(false);
 
   return (
     <section
@@ -166,10 +188,20 @@ export const PastSessionsList: React.FC<PastSessionsListProps> = ({
         headingId="past-sessions-heading"
         title="Revisite os momentos da jornada"
         description="Aqui ficam reunidos os encontros que já aconteceram ao longo do programa. Consulte a data, conheça os facilitadores e guarde o seu resumo de cada encontro para retomar os principais aprendizados sempre que quiser."
+        descriptionAlign="left"
       />
 
+      {onCreate && (
+        <div className="mt-8 flex justify-end">
+          <button type="button" onClick={() => setIsCreating(true)} className={buttonClasses({ variant: 'primary' })}>
+            <Plus aria-hidden="true" className="h-4 w-4" />
+            Novo encontro
+          </button>
+        </div>
+      )}
+
       <ol className="mt-10 space-y-3">
-        {PAST_SESSIONS.map((session) => (
+        {sessions.map((session) => (
           <li
             key={session.id}
             className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50 p-5 sm:p-6"
@@ -178,14 +210,27 @@ export const PastSessionsList: React.FC<PastSessionsListProps> = ({
               <div className="min-w-0">
                 {session.series && <p className="mb-1 text-xs font-semibold text-primary">{session.series}</p>}
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{session.title}</h2>
+                {session.custom && (
+                  <span className="mt-1 inline-block rounded-full bg-gray-200 dark:bg-gray-700 px-2 py-0.5 text-2xs font-semibold text-gray-600 dark:text-gray-300">
+                    Adicionado por você
+                  </span>
+                )}
               </div>
 
-              <SummaryAction
-                session={session}
-                summary={summaryBySession.get(session.id)}
-                isLoading={isLoading}
-                onUpload={onUpload}
-              />
+              <div className="flex shrink-0 items-start gap-1">
+                <SummaryAction
+                  session={session}
+                  summary={summaryBySession.get(session.id)}
+                  isLoading={isLoading}
+                  onUpload={onUpload}
+                />
+                {session.custom && onDelete && (
+                  <ActionMenu
+                    label={`Ações de ${session.title}`}
+                    items={[{ label: 'Excluir', icon: Trash2, onSelect: () => onDelete(session), tone: 'danger' }]}
+                  />
+                )}
+              </div>
             </div>
 
             <dl className="mt-3 space-y-1.5 text-sm text-gray-600 dark:text-gray-400">
@@ -223,6 +268,8 @@ export const PastSessionsList: React.FC<PastSessionsListProps> = ({
           </li>
         ))}
       </ol>
+
+      {isCreating && onCreate && <PastSessionFormModal onSave={onCreate} onClose={() => setIsCreating(false)} />}
     </section>
   );
 };
@@ -230,8 +277,14 @@ export const PastSessionsList: React.FC<PastSessionsListProps> = ({
 export const PastSessionsPage: React.FC = () => {
   const summaries = useCollection('sessionSummaries');
   const uploadSummary = useCollectionMutation(['sessionSummaries'], Storage.uploadSessionSummary);
+  const customSessions = useCollection('userPastSessions');
+  const createSession = useCollectionMutation(['userPastSessions', 'sessionSummaries'], Storage.createUserPastSession);
+  const deleteSession = useCollectionMutation(['userPastSessions', 'sessionSummaries'], Storage.deleteUserPastSession);
   const records = useCollection('sessions');
   const navigate = useNavigate();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const allSessions = mergePastSessions(customSessions.data);
 
   const registeredRecords = new Map<string, string>();
   for (const record of records.data ?? []) {
@@ -244,12 +297,27 @@ export const PastSessionsPage: React.FC = () => {
       summaries={summaries.data ?? []}
       isLoading={summaries.isPending}
       onUpload={uploadSummary}
+      customSessions={customSessions.data}
+      onCreate={async (input, file) => {
+        await createSession(input, file);
+        toast.show({ message: 'Encontro adicionado ao Acervo.', tone: 'success' });
+      }}
+      onDelete={async (session) => {
+        const confirmed = await confirm({
+          title: 'Excluir encontro do Acervo?',
+          description: `Você vai excluir "${session.title}" e o resumo anexado. Esta ação não pode ser desfeita.`,
+        });
+        if (!confirmed) return;
+        deleteSession(session.id).catch(() =>
+          toast.show({ message: 'Não foi possível excluir o encontro. Tente novamente.', tone: 'error' }),
+        );
+      }}
       registeredRecords={registeredRecords}
       onRegister={
         records.isPending
           ? undefined
           : (id) => {
-              const past = PAST_SESSIONS.find((p) => p.id === id);
+              const past = allSessions.find((p) => p.id === id);
               navigate(sessionsUrl({ tipo: past ? pastSessionType(past) : 'Sessão', registrar: id }));
             }
       }

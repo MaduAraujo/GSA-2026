@@ -23,7 +23,7 @@ export const SelectDropdown: React.FC<SelectDropdownProps> = ({
   value,
   options,
   onChange,
-  placeholder = 'Selecione',
+  placeholder = '',
   ariaLabel,
   id,
   buttonClassName = DEFAULT_BUTTON_CLASSNAME,
@@ -64,7 +64,7 @@ export const SelectDropdown: React.FC<SelectDropdownProps> = ({
         className={`relative cursor-pointer ${align === 'center' ? 'text-center' : 'text-left'} ${buttonClassName}`}
       >
         <span className={`block truncate ${selected ? 'text-gray-900' : 'text-gray-400'}`}>
-          {selected ? selected.label : placeholder}
+          {selected ? selected.label : placeholder || ' '}
         </span>
         <ChevronDown
           className={`w-3.5 h-3.5 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 transition-transform pointer-events-none ${

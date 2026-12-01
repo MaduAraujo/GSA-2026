@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, type RenderOptions } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
+import { ConfirmProvider } from '../app/ConfirmProvider';
 import { ToastProvider } from '../app/ToastProvider';
 
 export function createTestQueryClient() {
@@ -34,9 +35,17 @@ export function renderModule(ui: ReactElement, { route = '/', ...options }: Omit
   function Wrapper({ children }: { children: ReactNode }) {
     return (
       <MemoryRouter initialEntries={[route]}>
-        <ToastProvider>{children}</ToastProvider>
+        <UiProviders>{children}</UiProviders>
       </MemoryRouter>
     );
   }
   return render(ui, { wrapper: Wrapper, ...options });
+}
+
+export function UiProviders({ children }: { children: ReactNode }) {
+  return (
+    <ToastProvider>
+      <ConfirmProvider>{children}</ConfirmProvider>
+    </ToastProvider>
+  );
 }

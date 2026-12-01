@@ -5,7 +5,7 @@ import { PageHeader } from './ui/PageHeader';
 import { Button } from './ui/Button';
 import { useState, type ReactNode } from 'react';
 import { usePersistedState } from '../hooks/usePersistedState';
-import { useUndoableDelete } from '../hooks/useUndoableDelete';
+import { useConfirmedDelete } from '../hooks/useConfirmedDelete';
 import { useToast } from '../app/ToastProvider';
 import { SelectDropdown } from './SelectDropdown';
 import type { Challenge, ChallengeType, SocialPost } from '../types';
@@ -71,8 +71,10 @@ export function ChallengesModule({
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
   const form = useChallengeForm();
   const toast = useToast();
-  const pendingDelete = useUndoableDelete<Challenge>({
+  const pendingDelete = useConfirmedDelete<Challenge>({
     commit: (challenge) => onDeleteChallenge(challenge.id),
+    title: 'Excluir desafio?',
+    itemName: (c) => c.title,
     message: 'Item excluído.',
     errorMessage: 'Não foi possível excluir o item. Tente novamente.',
   });

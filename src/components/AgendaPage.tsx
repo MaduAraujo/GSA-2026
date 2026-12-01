@@ -15,6 +15,7 @@ export const AgendaPage: React.FC = () => {
         icon={CalendarDays}
         headingId="agenda-heading"
         title="O que vem por aí"
+        descriptionAlign="left"
         description="Toda semana temos novos encontros, novos conteúdos e novos momentos para movimentar a jornada do Programa."
       />
 

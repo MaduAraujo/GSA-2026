@@ -248,7 +248,6 @@ export function CertificateFormModal({ form, categories, onSaveCertificate }: Ce
               id="cert-form-title"
               type="text"
               required
-              placeholder="Ex.: Google Cloud Digital Leader"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               className={inputClass}
@@ -263,7 +262,6 @@ export function CertificateFormModal({ form, categories, onSaveCertificate }: Ce
               <input
                 id="cert-form-issuer"
                 type="text"
-                placeholder="Ex.: Google Cloud Skills Boost"
                 value={formData.issuer}
                 onChange={(e) => setFormData({ ...formData, issuer: e.target.value })}
                 className={inputClass}
@@ -278,7 +276,6 @@ export function CertificateFormModal({ form, categories, onSaveCertificate }: Ce
                 <input
                   id="cert-form-category"
                   type="text"
-                  placeholder="Ex.: Google Cloud"
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   className={`${inputClass} ${categories.length > 0 ? 'pr-8' : ''}`}
@@ -369,7 +366,6 @@ export function CertificateFormModal({ form, categories, onSaveCertificate }: Ce
               <input
                 id="cert-form-skill"
                 type="text"
-                placeholder="Ex.: BigQuery — Enter para adicionar"
                 value={skillInput}
                 onChange={(e) => setSkillInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -419,7 +415,6 @@ export function CertificateFormModal({ form, categories, onSaveCertificate }: Ce
             </label>
             <textarea
               id="cert-form-description"
-              placeholder="O que você aprendeu ou construiu neste curso"
               rows={2}
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -435,7 +430,6 @@ export function CertificateFormModal({ form, categories, onSaveCertificate }: Ce
               <input
                 id="cert-form-credential-id"
                 type="text"
-                placeholder="Ex.: 8f3a-21c9"
                 value={formData.credentialId || ''}
                 onChange={(e) => setFormData({ ...formData, credentialId: e.target.value })}
                 className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-gray-200 bg-surface-muted"
@@ -449,7 +443,6 @@ export function CertificateFormModal({ form, categories, onSaveCertificate }: Ce
               <input
                 id="cert-form-credential-url"
                 type="url"
-                placeholder="https://"
                 value={formData.credentialUrl || ''}
                 onChange={(e) => setFormData({ ...formData, credentialUrl: e.target.value })}
                 className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-gray-200 bg-surface-muted"

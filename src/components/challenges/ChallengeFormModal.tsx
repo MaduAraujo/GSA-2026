@@ -399,7 +399,6 @@ export function ChallengeFormModal({
                 type="url"
                 value={formData.externalLink || ''}
                 onChange={(e) => setFormData({ ...formData, externalLink: e.target.value })}
-                placeholder="https://..."
                 className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-gray-200 bg-white"
               />
             </div>

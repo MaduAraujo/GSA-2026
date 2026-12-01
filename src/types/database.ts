@@ -584,6 +584,45 @@ export type Database = {
         }
         Relationships: []
       }
+      user_events: {
+        Row: {
+          created_at: string
+          end_time: string | null
+          event_date: string
+          id: string
+          last_notified_on: string | null
+          location: string
+          start_time: string
+          state: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          end_time?: string | null
+          event_date: string
+          id?: string
+          last_notified_on?: string | null
+          location: string
+          start_time: string
+          state?: string | null
+          title: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          end_time?: string | null
+          event_date?: string
+          id?: string
+          last_notified_on?: string | null
+          location?: string
+          start_time?: string
+          state?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       earned_badges: {
         Row: {
           created_at: string
@@ -634,6 +673,36 @@ export type Database = {
           file_path?: string
           id?: string
           session_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_past_sessions: {
+        Row: {
+          created_at: string
+          id: string
+          people: Json
+          series: string | null
+          session_date: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          people?: Json
+          series?: string | null
+          session_date: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          people?: Json
+          series?: string | null
+          session_date?: string
+          title?: string
           user_id?: string
         }
         Relationships: []

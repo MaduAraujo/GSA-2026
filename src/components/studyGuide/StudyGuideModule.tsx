@@ -1,5 +1,5 @@
 import { BookOpen, CalendarPlus, CalendarRange, Compass } from 'lucide-react';
-import { useUndoableDelete } from '../../hooks/useUndoableDelete';
+import { useConfirmedDelete } from '../../hooks/useConfirmedDelete';
 import { PageHeader } from '../ui/PageHeader';
 import { Button } from '../ui/Button';
 import { useState } from 'react';
@@ -20,8 +20,10 @@ interface StudyGuideModuleProps {
 }
 
 export function StudyGuideModule({ events: allEvents, onSaveEvent, onDeleteEvent }: StudyGuideModuleProps) {
-  const pendingDelete = useUndoableDelete<HostedEvent>({
+  const pendingDelete = useConfirmedDelete<HostedEvent>({
     commit: (x) => onDeleteEvent(x.id),
+    title: 'Excluir evento?',
+    itemName: (e) => e.title,
     message: 'Evento excluído.',
     errorMessage: 'Não foi possível excluir o evento. Tente novamente.',
   });

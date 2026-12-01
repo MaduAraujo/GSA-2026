@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useUndoableDelete } from '../hooks/useUndoableDelete';
+import { useConfirmedDelete } from '../hooks/useConfirmedDelete';
 import { useToast } from '../app/ToastProvider';
 import { ActionMenu } from './ActionMenu';
 import { buttonClasses } from './ui/buttonClasses';
@@ -39,8 +39,9 @@ export const WeeklyScoreModule: React.FC<WeeklyScoreModuleProps> = ({
   onDeleteWeeklyScore,
 }) => {
   const toast = useToast();
-  const pendingDelete = useUndoableDelete<WeeklyScore>({
+  const pendingDelete = useConfirmedDelete<WeeklyScore>({
     commit: (x) => onDeleteWeeklyScore(x.id),
+    title: 'Excluir pontuação?',
     message: 'Pontuação excluída.',
     errorMessage: 'Não foi possível excluir a pontuação. Tente novamente.',
   });
@@ -239,7 +240,6 @@ export const WeeklyScoreModule: React.FC<WeeklyScoreModuleProps> = ({
                   value={formData.notes || ''}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   rows={3}
-                  placeholder="Ex: pontos por posts e presença nas sessões"
                   className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-gray-200 bg-gray-50 focus-visible:ring-2 focus-visible:ring-warning/40 resize-none"
                 />
               </div>

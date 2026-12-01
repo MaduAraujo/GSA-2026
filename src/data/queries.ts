@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { useAuth } from '../app/AuthProvider';
 import { SupabaseStorageService as Storage } from '../services/supabaseStorage';
 import { EMPTY_PROFILE } from '../services/storage/mappers';
+import type { PastSession } from '../components/pastSessions';
 import type {
   AmbassadorProfile,
   AmbassadorSession,
@@ -33,6 +34,7 @@ export interface Collections {
   deadlines: ProgramDeadline[];
   hostedEvents: HostedEvent[];
   sessionSummaries: SessionSummary[];
+  userPastSessions: PastSession[];
   earnedBadges: EarnedBadge[];
   userBadges: UserBadge[];
 }
@@ -52,6 +54,7 @@ const fetchers: { [K in CollectionName]: () => Promise<Collections[K]> } = {
   deadlines: () => Storage.getProgramDeadlines(),
   hostedEvents: () => Storage.getHostedEvents(),
   sessionSummaries: () => Storage.getSessionSummaries(),
+  userPastSessions: () => Storage.getUserPastSessions(),
   earnedBadges: () => Storage.getEarnedBadges(),
   userBadges: () => Storage.getUserBadges(),
 };

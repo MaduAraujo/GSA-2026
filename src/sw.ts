@@ -9,10 +9,11 @@ declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<{ url: str
 self.skipWaiting();
 clientsClaim();
 
-precacheAndRoute(self.__WB_MANIFEST);
-cleanupOutdatedCaches();
-
-registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//] }));
+if (!import.meta.env.DEV) {
+  precacheAndRoute(self.__WB_MANIFEST);
+  cleanupOutdatedCaches();
+  registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//] }));
+}
 
 registerRoute(
   ({ url }) => url.origin === 'https://fonts.googleapis.com',
@@ -35,7 +36,7 @@ interface PushPayload {
 }
 
 self.addEventListener('push', (event) => {
-  let payload: PushPayload = { title: 'Hub GSA 2026', body: 'Você tem uma novidade no seu Hub.' };
+  let payload: PushPayload = { title: 'Hub GSA', body: 'Você tem uma novidade no seu Hub.' };
   try {
     if (event.data) payload = { ...payload, ...(event.data.json() as Partial<PushPayload>) };
   } catch {}

@@ -69,7 +69,6 @@ export function ToolsInput({ id, value, onChange, suggestions }: ToolsInputProps
           }}
           onKeyDown={handleKeyDown}
           onBlur={() => text.trim() && add(text)}
-          placeholder={tools.length ? 'Adicionar outra…' : 'Ex.: Gemini, NotebookLM'}
           className="flex-1 min-w-32 bg-transparent px-1.5 py-1 text-sm border-0 placeholder:text-gray-400 focus:outline-none"
         />
       </div>

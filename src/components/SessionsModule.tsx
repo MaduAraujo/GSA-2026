@@ -2,11 +2,12 @@ import { ArrowUpDown, GraduationCap, Plus, Wrench, X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useToast } from '../app/ToastProvider';
 import { usePersistedState } from '../hooks/usePersistedState';
-import { useUndoableDelete } from '../hooks/useUndoableDelete';
+import { useConfirmedDelete } from '../hooks/useConfirmedDelete';
 import { useUrlState } from '../hooks/useUrlState';
 import type { AmbassadorSession, SessionType } from '../types';
 import { normalizeSearch } from '../utils/search';
 import { todayISO } from '../utils/date';
+import { mergePastSessions, type PastSession } from './pastSessions';
 import { SelectDropdown } from './SelectDropdown';
 import { SessionCard } from './sessions/SessionCard';
 import { SessionDetailModal } from './sessions/SessionDetailModal';
@@ -37,6 +38,8 @@ interface SessionsModuleProps {
   sessions: AmbassadorSession[];
   onSaveSession: (session: AmbassadorSession, proofVideoFile?: File) => Promise<void>;
   onDeleteSession: (id: string) => Promise<void>;
+  customPastSessions?: PastSession[];
+  pastSessionsLoading?: boolean;
 }
 
 function FilterChip({
@@ -67,10 +70,19 @@ function FilterChip({
   );
 }
 
-export function SessionsModule({ sessions: allSessions, onSaveSession, onDeleteSession }: SessionsModuleProps) {
+export function SessionsModule({
+  sessions: allSessions,
+  onSaveSession,
+  onDeleteSession,
+  customPastSessions,
+  pastSessionsLoading = false,
+}: SessionsModuleProps) {
+  const pastSessions = mergePastSessions(customPastSessions);
   const toast = useToast();
-  const pendingDelete = useUndoableDelete<AmbassadorSession>({
+  const pendingDelete = useConfirmedDelete<AmbassadorSession>({
     commit: (x) => onDeleteSession(x.id),
+    title: 'Excluir registro?',
+    itemName: (s) => s.title,
     message: 'Registro excluído.',
     errorMessage: 'Não foi possível excluir o registro. Tente novamente.',
   });
@@ -117,12 +129,13 @@ export function SessionsModule({ sessions: allSessions, onSaveSession, onDeleteS
 
   useEffect(() => {
     if (!registerParam) return;
-    const past = findPastSession(registerParam);
+    const past = findPastSession(registerParam, pastSessions);
+    if (!past && pastSessionsLoading) return;
     setRegisterParam('');
     if (!past) return;
     form.openPrefilled(draftFromPastSession(past));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per incoming link
-  }, [registerParam]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per incoming link (after custom encontros load)
+  }, [registerParam, pastSessionsLoading]);
 
   const clearFilters = () => {
     setSearchQuery('');
@@ -158,8 +171,7 @@ export function SessionsModule({ sessions: allSessions, onSaveSession, onDeleteS
   };
 
   const handleDelete = (session: AmbassadorSession) => {
-    setViewingId(null);
-    pendingDelete.remove(session);
+    pendingDelete.remove(session, () => setViewingId(null));
   };
 
   const handleEdit = (session: AmbassadorSession) => {
@@ -332,12 +344,19 @@ export function SessionsModule({ sessions: allSessions, onSaveSession, onDeleteS
       )}
 
       {form.isOpen && (
-        <SessionFormModal form={form} onSaveSession={onSaveSession} onClose={closeForm} toolSuggestions={allTools} />
+        <SessionFormModal
+          form={form}
+          onSaveSession={onSaveSession}
+          onClose={closeForm}
+          toolSuggestions={allTools}
+          pastSessions={pastSessions}
+        />
       )}
 
       {viewingSession && !form.isOpen && (
         <SessionDetailModal
           session={viewingSession}
+          pastSessions={pastSessions}
           position={viewingIndex >= 0 ? { index: viewingIndex, total: visibleSessions.length } : { index: 0, total: 1 }}
           onNavigate={(offset) => {
             const next = visibleSessions[viewingIndex + offset];

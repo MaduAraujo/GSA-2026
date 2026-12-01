@@ -42,6 +42,13 @@
 
 .dark {
   --color-surface-muted: #161b27;
+  color-scheme: dark;
+}
+
+.dark option,
+.dark optgroup {
+  background-color: #161b27;
+  color: #e8eaed;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -107,8 +114,13 @@
   }
 }
 
-.dark .bg-white {
+.dark .bg-white,
+.dark .focus\:bg-white:focus {
   background-color: #161b27;
+}
+.dark .bg-white\/90:not([class*='dark:bg-']),
+.dark .bg-white\/95:not([class*='dark:bg-']) {
+  background-color: rgba(22, 27, 39, 0.92);
 }
 .dark .bg-gray-50 {
   background-color: #1b2130;

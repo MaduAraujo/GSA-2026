@@ -263,7 +263,7 @@ describe('GalleryModule', () => {
     expect(within(screen.getByRole('dialog')).getByText(longCaption, { selector: 'p' })).toBeInTheDocument();
   });
 
-  it('deletes with an undo toast instead of a confirm dialog', async () => {
+  it('asks for confirmation in the app instead of a browser confirm, and keeps the viewer open on cancel', async () => {
     const user = userEvent.setup();
     const confirmSpy = vi.spyOn(window, 'confirm');
     const { onDeletePhoto } = renderGallery({ photos: [makePhoto()] });
@@ -272,21 +272,22 @@ describe('GalleryModule', () => {
     await user.click(screen.getByRole('button', { name: 'Excluir foto' }));
 
     expect(confirmSpy).not.toHaveBeenCalled();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByText('Sua galeria está vazia')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Desfazer' }));
-    expect(screen.getByAltText('Workshop de GenAI')).toBeInTheDocument();
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Excluir da galeria?' })).getByRole('button', { name: 'Cancelar' }),
+    );
+    expect(screen.getByRole('button', { name: 'Excluir foto' })).toBeInTheDocument();
     expect(onDeletePhoto).not.toHaveBeenCalled();
     confirmSpy.mockRestore();
   });
 
-  it('commits the delete once the toast closes without undo', async () => {
+  it('deletes once the user confirms', async () => {
     const user = userEvent.setup();
     const { onDeletePhoto } = renderGallery({ photos: [makePhoto()] });
     await user.click(screen.getByRole('button', { name: 'Mais ações para Workshop de GenAI' }));
     await user.click(screen.getByRole('menuitem', { name: 'Excluir' }));
-    await user.click(screen.getByRole('button', { name: 'Fechar notificação' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Excluir da galeria?' })).getByRole('button', { name: 'Excluir' }),
+    );
     await waitFor(() => expect(onDeletePhoto).toHaveBeenCalledWith('photo-1'));
   });
 

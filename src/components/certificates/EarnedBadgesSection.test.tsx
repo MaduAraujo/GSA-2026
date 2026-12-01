@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ToastProvider } from '../../app/ToastProvider';
+import { UiProviders } from '../../test/render';
 import type { EarnedBadge } from '../../types';
 import { badgeDisplayName } from './badgeFiles';
 import { EarnedBadgesSection } from './EarnedBadgesSection';
@@ -30,7 +30,7 @@ const renderSection = (props: Partial<React.ComponentProps<typeof EarnedBadgesSe
       onDelete={onDelete}
       onToggleFavorite={onToggleFavorite}
     />,
-    { wrapper: ToastProvider },
+    { wrapper: UiProviders },
   );
   return { onUpload, onDelete, onToggleFavorite };
 };
@@ -49,7 +49,7 @@ describe('EarnedBadgesSection', () => {
         onDelete={vi.fn()}
         onToggleFavorite={vi.fn()}
       />,
-      { wrapper: ToastProvider },
+      { wrapper: UiProviders },
     );
     const toggle = screen.getByRole('button', { expanded: false });
     expect(screen.queryByAltText(badgeDisplayName('gemini-nivel2.png'))).not.toBeInTheDocument();
@@ -129,25 +129,29 @@ describe('EarnedBadgesSection', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível anexar o badge');
   });
 
-  it('hides a removed badge at once and deletes it when the undo toast closes', async () => {
+  it('removes a badge only after the user confirms', async () => {
     const user = userEvent.setup();
     const target = badge();
     const { onDelete } = renderSection({ badges: [target] });
     await user.click(screen.getByRole('button', { name: 'Remover badge gemini-nivel2.png' }));
 
-    expect(screen.queryByRole('img', { name: 'Gemini nivel2' })).not.toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Badge removido');
+    expect(screen.getByRole('dialog', { name: 'Remover badge?' })).toHaveTextContent('gemini-nivel2.png');
     expect(onDelete).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole('button', { name: 'Fechar notificação' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Remover badge?' })).getByRole('button', { name: 'Excluir' }),
+    );
     await waitFor(() => expect(onDelete).toHaveBeenCalledWith(target));
+    expect(screen.getByRole('status')).toHaveTextContent('Badge removido');
   });
 
-  it('brings the badge back when removal is undone', async () => {
+  it('keeps the badge when the user cancels the confirmation', async () => {
     const user = userEvent.setup();
     const { onDelete } = renderSection({ badges: [badge()] });
     await user.click(screen.getByRole('button', { name: 'Remover badge gemini-nivel2.png' }));
-    await user.click(screen.getByRole('button', { name: 'Desfazer' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Remover badge?' })).getByRole('button', { name: 'Cancelar' }),
+    );
 
     expect(screen.getByRole('img', { name: 'Gemini nivel2' })).toBeInTheDocument();
     expect(onDelete).not.toHaveBeenCalled();
@@ -158,7 +162,9 @@ describe('EarnedBadgesSection', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     renderSection({ badges: [badge()], onDelete: vi.fn().mockRejectedValue(new Error('boom')) });
     await user.click(screen.getByRole('button', { name: 'Remover badge gemini-nivel2.png' }));
-    await user.click(screen.getByRole('button', { name: 'Fechar notificação' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Remover badge?' })).getByRole('button', { name: 'Excluir' }),
+    );
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível remover o badge');
     expect(screen.getByRole('img', { name: 'Gemini nivel2' })).toBeInTheDocument();
@@ -213,9 +219,10 @@ describe('EarnedBadgesSection', () => {
     await user.click(screen.getByRole('button', { name: 'Visualizar badge Gemini nivel2' }));
     const dialog = screen.getByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Remover badge gemini-nivel2.png' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Remover badge?' })).getByRole('button', { name: 'Excluir' }),
+    );
     expect(screen.getByRole('dialog', { name: 'Cloud badge' })).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Fechar notificação' }));
     await waitFor(() => expect(onDelete).toHaveBeenCalledWith(badges[0]));
   });
 
@@ -322,7 +329,7 @@ describe('EarnedBadgesSection', () => {
         onDelete={vi.fn()}
         onToggleFavorite={vi.fn()}
       />,
-      { wrapper: ToastProvider },
+      { wrapper: UiProviders },
     );
     const strip = screen.getByRole('list', { name: 'Prévia dos badges' });
     const thumbs = within(strip).getAllByRole('button', { name: /^Visualizar badge/ });
@@ -345,7 +352,7 @@ describe('EarnedBadgesSection', () => {
         onDelete={vi.fn()}
         onToggleFavorite={vi.fn()}
       />,
-      { wrapper: ToastProvider },
+      { wrapper: UiProviders },
     );
     await user.click(screen.getByRole('button', { name: 'Visualizar badge Gemini nivel2' }));
     expect(screen.getByRole('dialog', { name: 'Gemini nivel2' })).toBeInTheDocument();

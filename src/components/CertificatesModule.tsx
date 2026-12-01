@@ -25,7 +25,7 @@ import { useRef, useState } from 'react';
 import { useToast } from '../app/ToastProvider';
 import { useDismiss } from '../hooks/useDismiss';
 import { usePersistedState } from '../hooks/usePersistedState';
-import { useUndoableDelete } from '../hooks/useUndoableDelete';
+import { useConfirmedDelete } from '../hooks/useConfirmedDelete';
 import type { AmbassadorProfile, Certificate, EarnedBadge } from '../types';
 import { certHoursDecimal, formatTotalHoursDecimal, sumCertHours } from '../utils/duration';
 import { CertificateDetailModal } from './certificates/CertificateDetailModal';
@@ -124,8 +124,10 @@ export function CertificatesModule({
   const [favoriteOverrides, setFavoriteOverrides] = useState<Record<string, boolean>>({});
   const [portfolioOverrides, setPortfolioOverrides] = useState<Record<string, boolean>>({});
   const toast = useToast();
-  const pendingDelete = useUndoableDelete<Certificate>({
+  const pendingDelete = useConfirmedDelete<Certificate>({
     commit: (cert) => onDeleteCertificate(cert.id),
+    title: 'Excluir certificado?',
+    itemName: (c) => c.title,
     message: 'Certificado excluído',
     errorMessage: 'Não foi possível excluir o certificado. Ele foi restaurado.',
   });
@@ -238,8 +240,7 @@ export function CertificatesModule({
   };
 
   const handleDelete = (cert: Certificate) => {
-    setSelectedCertId(null);
-    pendingDelete.remove(cert);
+    pendingDelete.remove(cert, () => setSelectedCertId(null));
   };
 
   const viewActions = {

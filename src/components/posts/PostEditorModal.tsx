@@ -256,7 +256,6 @@ export function PostEditorModal({ draft, isNew, onChange, onClose, onSavePost }:
                     onBlur={() => {
                       if (pendingLinkUrl.trim() && !buildLink()) setLinkError(INVALID_LINK_MESSAGE);
                     }}
-                    placeholder="https://..."
                     aria-invalid={linkError ? true : undefined}
                     aria-describedby={linkError ? 'post-form-link-error' : undefined}
                     className={`w-full px-3.5 py-2.5 rounded-xl text-sm border bg-gray-50 ${
@@ -322,7 +321,6 @@ export function PostEditorModal({ draft, isNew, onChange, onClose, onSavePost }:
                 <textarea
                   rows={8}
                   aria-label="Conteúdo do post"
-                  placeholder="Escreva o conteúdo do post..."
                   value={draft.content || ''}
                   onChange={(e) => onChange({ ...draft, content: e.target.value })}
                   className="w-full px-4 py-3 rounded-2xl text-xs sm:text-sm border border-gray-200 bg-gray-50 focus-visible:ring-2 focus-visible:ring-danger/30 leading-relaxed font-sans"
@@ -397,7 +395,6 @@ export function PostEditorModal({ draft, isNew, onChange, onClose, onSavePost }:
                   }
                 }}
                 onBlur={commitHashtags}
-                placeholder="#gde #cloud"
                 aria-describedby="post-form-hashtags-hint"
                 className="w-full px-3.5 py-2 rounded-xl text-sm border border-gray-200 bg-gray-50"
               />

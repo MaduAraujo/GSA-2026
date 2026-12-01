@@ -75,7 +75,7 @@ describe('SessionsModule', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/muito grande/);
   });
 
-  it('hides a deleted item right away and lets the user undo it', async () => {
+  it('asks for confirmation before deleting from the detail view, and keeps it open when the user cancels', async () => {
     const user = userEvent.setup();
     const onDeleteSession = vi.fn();
     renderModule(
@@ -88,11 +88,18 @@ describe('SessionsModule', () => {
 
     await user.click(screen.getByText('Sessão X'));
     await user.click(screen.getByLabelText('Excluir sessão'));
-    expect(screen.queryByText('Sessão X')).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Desfazer' }));
-    expect(screen.getByText('Sessão X')).toBeInTheDocument();
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Excluir registro?' })).getByRole('button', { name: 'Cancelar' }),
+    );
+    expect(screen.getByLabelText('Excluir sessão')).toBeInTheDocument();
     expect(onDeleteSession).not.toHaveBeenCalled();
+
+    await user.click(screen.getByLabelText('Excluir sessão'));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Excluir registro?' })).getByRole('button', { name: 'Excluir' }),
+    );
+    await waitFor(() => expect(onDeleteSession).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByLabelText('Excluir sessão')).not.toBeInTheDocument());
   });
 
   it('separates sessions by type into tabs with counts', async () => {

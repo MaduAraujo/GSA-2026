@@ -20,5 +20,8 @@ export const config: VercelConfig = {
     ]),
   ],
 
-  crons: [{ path: '/api/cron/inactivity-scan', schedule: '0 13 * * *' }],
+  crons: [
+    { path: '/api/cron/inactivity-scan', schedule: '0 13 * * *' },
+    { path: '/api/cron/event-reminders', schedule: '0 10 * * *' },
+  ],
 };

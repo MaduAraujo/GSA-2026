@@ -166,7 +166,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ slug }
           )}
         </div>
 
-        <p className="text-center text-2xs text-gray-400 pt-4">Portfólio gerado pelo Hub GSA 2026.</p>
+        <p className="text-center text-2xs text-gray-400 pt-4">Portfólio gerado pelo Hub GSA.</p>
       </div>
     </div>
   );

@@ -33,7 +33,11 @@ export const PushNotificationsService = {
   async ensureRegistration(): Promise<ServiceWorkerRegistration> {
     const existing = await navigator.serviceWorker.getRegistration();
     if (existing) return existing;
-    await navigator.serviceWorker.register('/sw.js');
+    if (import.meta.env.MODE === 'development') {
+      await navigator.serviceWorker.register('/dev-sw.js?dev-sw', { type: 'module', scope: '/' });
+    } else {
+      await navigator.serviceWorker.register('/sw.js');
+    }
     return navigator.serviceWorker.ready;
   },
 

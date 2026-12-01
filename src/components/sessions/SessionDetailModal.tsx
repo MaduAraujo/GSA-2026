@@ -21,6 +21,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ROUTES } from '../../routes';
 import type { AmbassadorSession } from '../../types';
+import type { PastSession } from '../pastSessions';
 import { formatDateBR } from '../../utils/date';
 import { MarkdownText } from '../MarkdownText';
 import { Modal } from '../ui/Modal';
@@ -30,6 +31,7 @@ import { findPastSession, formatMinutes, parseTools } from './sessionView';
 
 interface SessionDetailModalProps {
   session: AmbassadorSession;
+  pastSessions?: PastSession[];
   position: { index: number; total: number };
   onNavigate: (offset: -1 | 1) => void;
   onClose: () => void;
@@ -45,6 +47,7 @@ const isTyping = (target: EventTarget | null) =>
 
 export function SessionDetailModal({
   session,
+  pastSessions,
   position,
   onNavigate,
   onClose,
@@ -56,7 +59,7 @@ export function SessionDetailModal({
   const { images, documents } = splitAttachments(session.challengeFiles);
   const labels = sessionTypeLabels(session);
   const tools = parseTools(session.toolLearned);
-  const past = findPastSession(session.pastSessionId);
+  const past = findPastSession(session.pastSessionId, pastSessions);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const hasPrev = position.index > 0;
   const hasNext = position.index < position.total - 1;
@@ -159,7 +162,8 @@ export function SessionDetailModal({
             >
               <History aria-hidden="true" className="w-4 h-4 text-primary shrink-0" />
               <span className="flex-1 min-w-0">
-                Encontro oficial: <strong className="font-semibold">{past.series ?? past.title}</strong>
+                {past.custom ? 'Encontro' : 'Encontro oficial'}:{' '}
+                <strong className="font-semibold">{past.series ?? past.title}</strong>
                 {past.series && <span className="text-gray-500"> · {past.title}</span>}
               </span>
               <span className="text-primary font-semibold shrink-0">Ver no Acervo</span>

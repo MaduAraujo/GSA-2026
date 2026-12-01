@@ -2,7 +2,7 @@ import express from 'express';
 import path from 'path';
 import http from 'http';
 import { createServer as createViteServer } from 'vite';
-import { app, runInactivityPushScan } from './src/server/app';
+import { app, runEventReminderPushScan, runInactivityPushScan } from './src/server/app';
 
 const PORT = 3000;
 const SCHEDULER_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -28,9 +28,13 @@ async function startServer() {
     () => runInactivityPushScan().catch((err) => console.error('Erro no scan de inatividade:', err)),
     SCHEDULER_INTERVAL_MS,
   );
+  setInterval(
+    () => runEventReminderPushScan().catch((err) => console.error('Erro no lembrete do evento presencial:', err)),
+    SCHEDULER_INTERVAL_MS,
+  );
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 Hub GSA 2026 Server running on http://localhost:${PORT}`);
+    console.log(`🚀 Hub GSA Server running on http://localhost:${PORT}`);
   });
 }
 

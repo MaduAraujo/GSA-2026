@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, usePa
 import { AppShell } from './app/AppShell';
 import { AuthProvider, useAuth } from './app/AuthProvider';
 import { BadgeProvider } from './app/BadgeProvider';
+import { ConfirmProvider } from './app/ConfirmProvider';
 import { ToastProvider } from './app/ToastProvider';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { useDarkMode } from './hooks/useDarkMode';
@@ -148,11 +149,13 @@ export default function App() {
     <ErrorBoundary>
       <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
         <ToastProvider>
-          <BrowserRouter>
-            <AuthProvider>
-              <AppRoutes />
-            </AuthProvider>
-          </BrowserRouter>
+          <ConfirmProvider>
+            <BrowserRouter>
+              <AuthProvider>
+                <AppRoutes />
+              </AuthProvider>
+            </BrowserRouter>
+          </ConfirmProvider>
         </ToastProvider>
         <Suspense fallback={null}>
           <ReactQueryDevtools />

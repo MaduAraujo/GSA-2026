@@ -106,7 +106,7 @@ describe('WeeklyScoreModule', () => {
     expect(screen.getByDisplayValue('145')).toBeInTheDocument();
   });
 
-  it('hides a deleted item right away and lets the user undo it', async () => {
+  it('asks for confirmation before deleting, and keeps the item when the user cancels', async () => {
     const user = userEvent.setup();
     const onDeleteWeeklyScore = vi.fn();
     renderModule(
@@ -119,10 +119,18 @@ describe('WeeklyScoreModule', () => {
 
     await user.click(screen.getByRole('button', { name: /Mais ações para/ }));
     await user.click(screen.getByRole('menuitem', { name: 'Excluir' }));
-    expect(screen.queryByRole('button', { name: /Mais ações para/ })).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Desfazer' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Excluir pontuação?' })).getByRole('button', { name: 'Cancelar' }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Mais ações para/ })).toBeInTheDocument();
     expect(onDeleteWeeklyScore).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /Mais ações para/ }));
+    await user.click(screen.getByRole('menuitem', { name: 'Excluir' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Excluir pontuação?' })).getByRole('button', { name: 'Excluir' }),
+    );
+    await waitFor(() => expect(onDeleteWeeklyScore).toHaveBeenCalledWith('w1'));
   });
 });

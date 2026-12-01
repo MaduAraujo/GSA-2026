@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useToast } from '../app/ToastProvider';
 import { usePersistedState } from '../hooks/usePersistedState';
-import { useUndoableDelete } from '../hooks/useUndoableDelete';
+import { useConfirmedDelete } from '../hooks/useConfirmedDelete';
 import type { PromptDoc, PromptItem } from '../types';
 import { PromptCard } from './prompts/PromptCard';
 import { PromptCopyModal } from './prompts/PromptCopyModal';
@@ -95,8 +95,10 @@ export function PromptsVaultModule({
   const [fillingPrompt, setFillingPrompt] = useState<PromptItem | null>(null);
   const [favoriteOverrides, setFavoriteOverrides] = useState<Record<string, boolean>>({});
   const toast = useToast();
-  const pendingDelete = useUndoableDelete<PromptItem>({
+  const pendingDelete = useConfirmedDelete<PromptItem>({
     commit: (prompt) => onDeletePrompt(prompt.id),
+    title: 'Excluir prompt?',
+    itemName: (p) => p.title,
     message: 'Prompt excluído',
     errorMessage: 'Não foi possível excluir o prompt. Ele foi restaurado.',
   });

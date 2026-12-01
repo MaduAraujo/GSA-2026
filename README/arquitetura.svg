@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Roboto, Arial, sans-serif">
-  <title>Arquitetura do Hub GSA 2026</title>
+  <title>Arquitetura do Hub GSA</title>
   <defs>
     <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/>
@@ -25,7 +25,7 @@
     <text x="465" y="210" font-size="12" fill="#5f6368" text-anchor="middle">Vercel Function · validação Zod</text>
     <text x="465" y="238" font-size="12" fill="#5f6368" text-anchor="middle">/ai · /portfolio · /push · /cron</text>
     <rect x="340" y="300" width="250" height="44" rx="10" fill="#ffffff" stroke="#dadce0"/>
-    <text x="465" y="327" font-size="12" fill="#202124" text-anchor="middle">Cron diário · aviso de inatividade</text>
+    <text x="465" y="327" font-size="12" fill="#202124" text-anchor="middle">Crons diários · inatividade e eventos</text>
 
     <rect x="680" y="30" width="250" height="330" rx="16" fill="#f8f9fa" stroke="#dadce0" stroke-width="1.5"/>
     <text x="696" y="54" font-size="13" font-weight="500" fill="#202124">Supabase</text>

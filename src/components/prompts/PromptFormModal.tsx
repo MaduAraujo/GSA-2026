@@ -178,7 +178,6 @@ export function PromptFormModal({ form, sections, onSavePrompt }: PromptFormModa
               id="prompt-form-title"
               type="text"
               required
-              placeholder="Ex.: Plano de estudos semanal"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-gray-200 bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus:border-primary"
@@ -194,7 +193,6 @@ export function PromptFormModal({ form, sections, onSavePrompt }: PromptFormModa
                 <input
                   id="prompt-form-section"
                   type="text"
-                  placeholder="Ex.: Estudos"
                   value={formData.section}
                   onChange={(e) => setFormData({ ...formData, section: e.target.value })}
                   className={`w-full px-3.5 py-2.5 rounded-xl text-sm border border-gray-200 bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus:border-primary ${sections.length > 0 ? 'pr-8' : ''}`}
@@ -268,7 +266,6 @@ export function PromptFormModal({ form, sections, onSavePrompt }: PromptFormModa
               required
               maxLength={MAX_PROMPT_CHARS}
               aria-describedby="prompt-form-text-help"
-              placeholder="Ex.: Crie um plano de estudos de 7 dias sobre [TEMA] para quem está no nível [NÍVEL]."
               value={formData.promptText}
               onChange={(e) => setFormData({ ...formData, promptText: e.target.value })}
               className="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono border border-gray-200 bg-gray-50 focus-visible:ring-2 focus-visible:ring-primary/30"
@@ -297,7 +294,6 @@ export function PromptFormModal({ form, sections, onSavePrompt }: PromptFormModa
               <input
                 id="prompt-form-var"
                 type="text"
-                placeholder="Ex.: TEMA"
                 value={varInput}
                 onChange={(e) => setVarInput(e.target.value)}
                 onKeyDown={submitOnEnter(handleAddVar)}
@@ -367,7 +363,6 @@ export function PromptFormModal({ form, sections, onSavePrompt }: PromptFormModa
               <input
                 id="prompt-form-tag"
                 type="text"
-                placeholder="Ex.: carreira"
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyDown={submitOnEnter(handleAddTag)}
@@ -417,7 +412,6 @@ export function PromptFormModal({ form, sections, onSavePrompt }: PromptFormModa
                 id="prompt-form-doc"
                 type="text"
                 inputMode="url"
-                placeholder="https://docs.google.com/document/d/..."
                 value={docInput}
                 onChange={(e) => setDocInput(e.target.value)}
                 onKeyDown={submitOnEnter(handleAddDoc)}

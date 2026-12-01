@@ -1,7 +1,7 @@
 {
-  "name": "Hub GSA 2026",
+  "name": "Hub GSA",
   "short_name": "Hub GSA",
-  "description": "Hub GSA 2026: portal independente para Embaixadores(as) Estudantis organizarem certificados, banco de prompts e criação de posts com IA.",
+  "description": "Hub GSA: portal independente para Embaixadores(as) Estudantis organizarem certificados, banco de prompts e criação de posts com IA.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

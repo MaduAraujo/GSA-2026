@@ -99,7 +99,7 @@ export function EventFormModal({ initial, onSave, onClose }: EventFormModalProps
             <label htmlFor="event-form-date" className={labelClass}>
               Data <span className="text-danger-600">*</span>
             </label>
-            <DatePicker id="event-form-date" value={date} onChange={setDate} placeholder="" />
+            <DatePicker id="event-form-date" value={date} onChange={setDate} />
           </div>
 
           <fieldset>

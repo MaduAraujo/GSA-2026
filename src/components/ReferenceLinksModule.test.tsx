@@ -53,7 +53,7 @@ describe('ReferenceLinksModule', () => {
     await user.type(titleInput, 'Portfólio da Ana');
     expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
 
-    await user.type(screen.getByPlaceholderText('https://...'), 'https://example.com/ana');
+    await user.type(screen.getByLabelText('Link *'), 'https://example.com/ana');
     expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
   });
 
@@ -71,7 +71,7 @@ describe('ReferenceLinksModule', () => {
 
     const textboxes = within(screen.getByRole('dialog')).getAllByRole('textbox');
     await user.type(textboxes[0]!, '  Portfólio da Ana  ');
-    await user.type(screen.getByPlaceholderText('https://...'), 'https://example.com/ana');
+    await user.type(screen.getByLabelText('Link *'), 'https://example.com/ana');
     await user.type(textboxes[2]!, '  Ana Souza  ');
     await user.click(screen.getByRole('button', { name: 'Salvar' }));
 
@@ -96,7 +96,7 @@ describe('ReferenceLinksModule', () => {
 
     const titleInput = within(screen.getByRole('dialog')).getAllByRole('textbox')[0]!;
     await user.type(titleInput, 'Portfólio da Ana');
-    await user.type(screen.getByPlaceholderText('https://...'), 'javascript:alert(1)');
+    await user.type(screen.getByLabelText('Link *'), 'javascript:alert(1)');
     await user.click(screen.getByRole('button', { name: 'Salvar' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/link válido/);
@@ -118,7 +118,7 @@ describe('ReferenceLinksModule', () => {
     expect(screen.getByDisplayValue('Portfólio da Ana')).toBeInTheDocument();
   });
 
-  it('hides a deleted item right away and lets the user undo it', async () => {
+  it('asks for confirmation before deleting, and keeps the item when the user cancels', async () => {
     const user = userEvent.setup();
     const onDeleteReferenceLink = vi.fn();
     renderModule(
@@ -131,11 +131,19 @@ describe('ReferenceLinksModule', () => {
 
     await user.click(screen.getByRole('button', { name: /Mais ações para/ }));
     await user.click(screen.getByRole('menuitem', { name: 'Excluir' }));
-    expect(screen.queryByRole('button', { name: /Mais ações para/ })).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Desfazer' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Excluir link?' })).getByRole('button', { name: 'Cancelar' }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Mais ações para/ })).toBeInTheDocument();
     expect(onDeleteReferenceLink).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /Mais ações para/ }));
+    await user.click(screen.getByRole('menuitem', { name: 'Excluir' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Excluir link?' })).getByRole('button', { name: 'Excluir' }),
+    );
+    await waitFor(() => expect(onDeleteReferenceLink).toHaveBeenCalledWith('r1'));
   });
 
   it('searches links and offers a way back when nothing matches', async () => {

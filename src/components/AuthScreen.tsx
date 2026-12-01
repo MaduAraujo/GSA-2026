@@ -270,7 +270,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signIn', 
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   maxLength={10}
-                  placeholder="000000"
                   value={recoveryCode}
                   onChange={(e) => setRecoveryCode(e.target.value.replace(/\D/g, ''))}
                   className={`${AUTH_INPUT_CLASS} pl-10 pr-3.5 font-mono tracking-[0.4em]`}
@@ -408,7 +407,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signIn', 
                     type="text"
                     required
                     autoComplete="name"
-                    placeholder="Seu nome e sobrenome"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     className={`${AUTH_INPUT_CLASS} pl-10 pr-3.5`}
@@ -431,7 +429,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signIn', 
                   type="email"
                   required
                   autoComplete="email"
-                  placeholder="voce@exemplo.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className={`${AUTH_INPUT_CLASS} pl-10 pr-3.5`}
@@ -455,7 +452,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'signIn', 
                     required
                     minLength={6}
                     autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
-                    placeholder={mode === 'signUp' ? 'Senha (mínimo de 6 caracteres)' : 'Sua senha'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className={`${AUTH_INPUT_CLASS} pl-10 pr-10`}

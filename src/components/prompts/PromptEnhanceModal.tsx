@@ -258,7 +258,6 @@ export function PromptEnhanceModal({ prompt, onClose, onSavePrompt }: PromptEnha
                 type="text"
                 value={customGoal}
                 onChange={(e) => setCustomGoal(e.target.value)}
-                placeholder="Ex.: adaptar para iniciantes em programação"
                 className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-gray-200 bg-gray-50 focus-visible:ring-2 focus-visible:ring-primary/30"
               />
             </div>

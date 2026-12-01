@@ -13,6 +13,7 @@ export const SupportPage: React.FC = () => (
       headingId="support-heading"
       title="Precisa de ajuda?"
       tagline="Fale com o time do Amplifica!"
+      descriptionAlign="left"
       description="Estamos prontos para caminhar ao seu lado, oferecendo apoio, inspiração e as ferramentas que você precisa para brilhar na sua jornada. Não é apenas suporte — é parceria para transformar ideias em impacto real."
     />
 

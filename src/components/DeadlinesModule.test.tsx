@@ -130,7 +130,7 @@ describe('DeadlinesModule', () => {
     expect(onSaveDeadline.mock.calls[0]![0].isCompleted).toBe(true);
   });
 
-  it('hides a deleted item right away and lets the user undo it', async () => {
+  it('asks for confirmation before deleting, and keeps the item when the user cancels', async () => {
     const user = userEvent.setup();
     const onDeleteDeadline = vi.fn();
     renderModule(
@@ -143,11 +143,19 @@ describe('DeadlinesModule', () => {
 
     await user.click(screen.getByRole('button', { name: /Mais ações para/ }));
     await user.click(screen.getByRole('menuitem', { name: 'Excluir' }));
-    expect(screen.queryByRole('button', { name: /Mais ações para/ })).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Desfazer' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Excluir prazo?' })).getByRole('button', { name: 'Cancelar' }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Mais ações para/ })).toBeInTheDocument();
     expect(onDeleteDeadline).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /Mais ações para/ }));
+    await user.click(screen.getByRole('menuitem', { name: 'Excluir' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Excluir prazo?' })).getByRole('button', { name: 'Excluir' }),
+    );
+    await waitFor(() => expect(onDeleteDeadline).toHaveBeenCalledWith('d1'));
   });
 
   it('fills the date from a shortcut, saves week, points and completion, and starts on the title', async () => {

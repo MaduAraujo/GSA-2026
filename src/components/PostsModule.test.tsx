@@ -1,9 +1,9 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToastProvider } from '../app/ToastProvider';
+import { UiProviders } from '../test/render';
 import { PostsModule } from './PostsModule';
 import { normalizeHttpUrl } from './posts/postModel';
 import { type SocialPost } from '../types';
@@ -31,10 +31,10 @@ function renderModule(overrides: Partial<ComponentProps<typeof PostsModule>> = {
   function Wrapper({ children }: { children: ReactNode }) {
     return (
       <MemoryRouter initialEntries={[route]}>
-        <ToastProvider>
+        <UiProviders>
           {children}
           <LocationSpy />
-        </ToastProvider>
+        </UiProviders>
       </MemoryRouter>
     );
   }
@@ -111,7 +111,7 @@ describe('PostsModule', () => {
       const user = userEvent.setup();
       const { props } = renderModule();
       const dialog = await openNewPost(user);
-      await user.type(within(dialog).getByPlaceholderText('https://...'), 'https://linkedin.com/post/1');
+      await user.type(within(dialog).getByLabelText(/Link da publicação/), 'https://linkedin.com/post/1');
       await user.click(within(dialog).getByRole('button', { name: 'Adicionar' }));
       await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
       expect(props.onSavePost).not.toHaveBeenCalled();
@@ -122,7 +122,7 @@ describe('PostsModule', () => {
       const { props } = renderModule();
       const dialog = await openNewPost(user);
       await user.type(within(dialog).getByLabelText('Título *'), 'Conquista de certificação');
-      await user.type(within(dialog).getByPlaceholderText('https://...'), 'https://linkedin.com/post/1');
+      await user.type(within(dialog).getByLabelText(/Link da publicação/), 'https://linkedin.com/post/1');
       await user.click(within(dialog).getByRole('button', { name: 'Adicionar' }));
       await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
 
@@ -141,7 +141,7 @@ describe('PostsModule', () => {
       const { props } = renderModule();
       const dialog = await openNewPost(user);
       await user.type(within(dialog).getByLabelText('Título *'), 'Post rápido');
-      await user.type(within(dialog).getByPlaceholderText('https://...'), 'linkedin.com/posts/abc');
+      await user.type(within(dialog).getByLabelText(/Link da publicação/), 'linkedin.com/posts/abc');
 
       const salvar = within(dialog).getByRole('button', { name: 'Salvar' });
       expect(salvar).toBeEnabled();
@@ -156,7 +156,7 @@ describe('PostsModule', () => {
       const user = userEvent.setup();
       renderModule();
       const dialog = await openNewPost(user);
-      const linkInput = within(dialog).getByPlaceholderText('https://...');
+      const linkInput = within(dialog).getByLabelText(/Link da publicação/);
 
       await user.type(linkInput, 'javascript:alert(1){Enter}');
       expect(within(dialog).getByRole('alert')).toHaveTextContent('Link inválido');
@@ -177,7 +177,7 @@ describe('PostsModule', () => {
       renderModule({ onSavePost });
       const dialog = await openNewPost(user);
       await user.type(within(dialog).getByLabelText('Título *'), 'Post');
-      await user.type(within(dialog).getByPlaceholderText('https://...'), 'https://linkedin.com/p/1');
+      await user.type(within(dialog).getByLabelText(/Link da publicação/), 'https://linkedin.com/p/1');
       await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
 
       expect(await screen.findByText('Não foi possível salvar o post. Tente novamente.')).toBeInTheDocument();
@@ -208,44 +208,43 @@ describe('PostsModule', () => {
   });
 
   describe('deleting', () => {
-    it('hides the post right away and lets the user undo', async () => {
+    it('keeps the post when the user cancels the confirmation', async () => {
       const user = userEvent.setup();
       const { props } = renderModule({ posts: [makePost({ title: 'Post a excluir' })] });
 
       await deleteViaMenu(user, 'Post a excluir');
-      expect(screen.queryByText('Post a excluir')).not.toBeInTheDocument();
-      await user.click(await screen.findByRole('button', { name: 'Desfazer' }));
+      await user.click(
+        within(screen.getByRole('dialog', { name: 'Excluir post?' })).getByRole('button', { name: 'Cancelar' }),
+      );
 
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       expect(screen.getByText('Post a excluir')).toBeInTheDocument();
       expect(props.onDeletePost).not.toHaveBeenCalled();
     });
 
-    it('commits the delete once the undo toast times out', async () => {
-      vi.useFakeTimers({ shouldAdvanceTime: true });
-      try {
-        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-        const { props } = renderModule({ posts: [makePost({ id: 'p1', title: 'Post p1' })] });
-        await deleteViaMenu(user, 'Post p1');
-        await act(async () => {
-          vi.advanceTimersByTime(6000);
-        });
-        expect(props.onDeletePost).toHaveBeenCalledWith('p1');
-      } finally {
-        vi.useRealTimers();
-      }
+    it('deletes once the user confirms', async () => {
+      const user = userEvent.setup();
+      const { props } = renderModule({ posts: [makePost({ id: 'p1', title: 'Post p1' })] });
+      await deleteViaMenu(user, 'Post p1');
+      await user.click(
+        within(screen.getByRole('dialog', { name: 'Excluir post?' })).getByRole('button', { name: 'Excluir' }),
+      );
+      await waitFor(() => expect(props.onDeletePost).toHaveBeenCalledWith('p1'));
     });
 
-    it('deletes from the detail modal without a browser confirm()', async () => {
+    it('deletes from the detail modal after an in-app confirmation instead of a browser confirm()', async () => {
       const user = userEvent.setup();
       const confirmSpy = vi.spyOn(window, 'confirm');
       renderModule({ posts: [makePost({ title: 'Detalhe' })] });
 
       await user.click(screen.getByRole('button', { name: 'Detalhe' }));
       await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Excluir/ }));
+      await user.click(
+        within(screen.getByRole('dialog', { name: 'Excluir post?' })).getByRole('button', { name: 'Excluir' }),
+      );
 
       expect(confirmSpy).not.toHaveBeenCalled();
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      expect(screen.queryByText('Detalhe')).not.toBeInTheDocument();
       expect(await screen.findByText('Post excluído')).toBeInTheDocument();
       confirmSpy.mockRestore();
     });

@@ -135,7 +135,7 @@ export const AboutPage: React.FC = () => {
 
       <header className="sticky top-0 z-30 bg-gray-50/90 backdrop-blur-sm border-b border-gray-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <a href="/" aria-label="Hub GSA 2026 — página inicial" className="flex items-center">
+          <a href="/" aria-label="Hub GSA — página inicial" className="flex items-center">
             <BrandLogo className="w-10 h-10 shrink-0" />
           </a>
           <a
@@ -212,7 +212,7 @@ export const AboutPage: React.FC = () => {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center gap-2 text-xs text-gray-600">
           <LegalFooterLinks />
           <p className="text-center">
-            © 2026 Hub GSA 2026.
+            © 2026 Hub GSA.
             <br className="sm:hidden" /> Todos os direitos reservados.
           </p>
         </div>

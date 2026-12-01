@@ -11,6 +11,7 @@ import {
   History,
   Headset,
   Link2,
+  MapPinned,
   ScrollText,
   Sparkles,
   Trophy,
@@ -41,6 +42,7 @@ export const NAV_ITEMS: Array<{ id: AppTab; label: string; icon: typeof Award; g
   { id: 'challenges', label: 'Desafios', icon: Flag, group: 'program' },
   { id: 'deadlines', label: 'Prazos', icon: CalendarClock, group: 'program' },
   { id: 'studyGuide', label: 'Grupo de Estudos', icon: BookOpen, group: 'program' },
+  { id: 'event', label: 'Evento', icon: MapPinned, group: 'program' },
 ];
 
 export const groupColor = (group: NavGroupId) => NAV_GROUPS.find((g) => g.id === group)?.color ?? 'text-primary';

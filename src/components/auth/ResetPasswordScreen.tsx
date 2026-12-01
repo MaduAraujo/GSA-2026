@@ -123,7 +123,6 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({ onDone
               id="nova-senha"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
-              placeholder={`Nova senha (mínimo de ${MIN_LENGTH} caracteres)`}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={`${AUTH_INPUT_CLASS} pl-10 pr-10`}
@@ -152,7 +151,6 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({ onDone
               id="confirmar-senha"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
-              placeholder="Repita a nova senha"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               className={`${AUTH_INPUT_CLASS} pl-10 pr-3.5`}

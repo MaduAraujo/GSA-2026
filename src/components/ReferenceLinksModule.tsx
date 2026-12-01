@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useUndoableDelete } from '../hooks/useUndoableDelete';
+import { useConfirmedDelete } from '../hooks/useConfirmedDelete';
 import { useToast } from '../app/ToastProvider';
 import { ActionMenu } from './ActionMenu';
 import { buttonClasses } from './ui/buttonClasses';
@@ -33,8 +33,10 @@ export const ReferenceLinksModule: React.FC<ReferenceLinksModuleProps> = ({
   onDeleteReferenceLink,
 }) => {
   const toast = useToast();
-  const pendingDelete = useUndoableDelete<ReferenceLink>({
+  const pendingDelete = useConfirmedDelete<ReferenceLink>({
     commit: (x) => onDeleteReferenceLink(x.id),
+    title: 'Excluir link?',
+    itemName: (l) => l.title,
     message: 'Link excluído.',
     errorMessage: 'Não foi possível excluir o link. Tente novamente.',
   });
@@ -130,12 +132,7 @@ export const ReferenceLinksModule: React.FC<ReferenceLinksModuleProps> = ({
 
       {sortedLinks.length > 0 && (
         <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
-          <SearchField
-            value={searchQuery}
-            onChange={setSearchQuery}
-            label="Buscar links"
-            placeholder="Buscar por título, link, quem compartilhou ou anotação"
-          />
+          <SearchField value={searchQuery} onChange={setSearchQuery} label="Buscar links" />
         </div>
       )}
 
@@ -250,7 +247,6 @@ export const ReferenceLinksModule: React.FC<ReferenceLinksModuleProps> = ({
                   required
                   value={formData.url || ''}
                   onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                  placeholder="https://..."
                   className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-gray-200 bg-gray-50 focus-visible:ring-2 focus-visible:ring-primary/30"
                 />
               </div>

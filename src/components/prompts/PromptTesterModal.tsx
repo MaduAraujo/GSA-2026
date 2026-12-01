@@ -228,7 +228,6 @@ export function PromptTesterModal({ prompt, promptDocs = [], onClose, onSaveProm
                   <input
                     id={`prompt-var-${v}`}
                     type="text"
-                    placeholder={`Digite o valor para ${v}...`}
                     value={variableValues[v] || ''}
                     onChange={(e) => setVariableValues({ ...variableValues, [v]: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl text-xs border border-gray-300 bg-white focus-visible:ring-2 focus-visible:ring-primary/30 focus:border-primary"

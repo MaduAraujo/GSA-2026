@@ -6,7 +6,7 @@ import { Button } from './ui/Button';
 import { Camera, Download, ImagePlus, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { type GalleryPhoto } from '../types';
 import { usePersistedState } from '../hooks/usePersistedState';
-import { useUndoableDelete } from '../hooks/useUndoableDelete';
+import { useConfirmedDelete } from '../hooks/useConfirmedDelete';
 import { useToast } from '../app/ToastProvider';
 import { formatDateBR } from '../utils/date';
 import { SelectDropdown } from './SelectDropdown';
@@ -47,8 +47,10 @@ export const GalleryModule: React.FC<GalleryModuleProps> = ({ photos, onSavePhot
   const [formTarget, setFormTarget] = useState<{ photo?: GalleryPhoto } | null>(null);
   const [viewingId, setViewingId] = useState<string | null>(null);
 
-  const pendingDelete = useUndoableDelete<GalleryPhoto>({
+  const pendingDelete = useConfirmedDelete<GalleryPhoto>({
     commit: (photo) => onDeletePhoto(photo.id),
+    title: 'Excluir da galeria?',
+    itemName: (p) => p.caption,
     message: 'Item excluído da galeria.',
     errorMessage: 'Não foi possível excluir. Tente novamente.',
   });
@@ -110,11 +112,11 @@ export const GalleryModule: React.FC<GalleryModuleProps> = ({ photos, onSavePhot
   };
 
   const handleDelete = (photo: GalleryPhoto) => {
-    if (viewingId === photo.id) {
+    pendingDelete.remove(photo, () => {
+      if (viewingId !== photo.id) return;
       const next = filteredPhotos[viewingIndex + 1] ?? filteredPhotos[viewingIndex - 1];
       setViewingId(next?.id ?? null);
-    }
-    pendingDelete.remove(photo);
+    });
   };
 
   const handleDownload = (photo: GalleryPhoto) => {

@@ -5,10 +5,16 @@ import path from 'node:path';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const compilerPreset = reactCompilerPreset();
+const reactCompiler = {
+  ...compilerPreset,
+  preset: () => ({ plugins: [['babel-plugin-react-compiler', {}] as [string, object]] }),
+} satisfies typeof compilerPreset;
+
 export default defineConfig({
   plugins: [
     react(),
-    babel({ presets: [reactCompilerPreset()] }),
+    babel({ presets: [reactCompiler] }),
     tailwindcss(),
     VitePWA({
       strategies: 'injectManifest',
@@ -21,7 +27,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         sourcemap: false,
       },
-      devOptions: { enabled: false },
+      devOptions: { enabled: true, type: 'module' },
     }),
   ],
   resolve: {

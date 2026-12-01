@@ -6,7 +6,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useToast } from '../app/ToastProvider';
 import { usePersistedState } from '../hooks/usePersistedState';
-import { useUndoableDelete } from '../hooks/useUndoableDelete';
+import { useConfirmedDelete } from '../hooks/useConfirmedDelete';
 import type { PostPlatform, PostStatus, SocialPost } from '../types';
 import { PostCard } from './posts/PostCard';
 import { PostDetailModal } from './posts/PostDetailModal';
@@ -119,8 +119,10 @@ function FilterChip({
 
 export function PostsModule({ posts: allPosts, onSavePost, onDeletePost, initialDraftTopic = '' }: PostsModuleProps) {
   const toast = useToast();
-  const pendingDelete = useUndoableDelete<SocialPost>({
+  const pendingDelete = useConfirmedDelete<SocialPost>({
     commit: (post) => onDeletePost(post.id),
+    title: 'Excluir post?',
+    itemName: (p) => p.title,
     message: 'Post excluído',
     errorMessage: 'Não foi possível excluir o post. Ele foi restaurado.',
   });
@@ -351,8 +353,7 @@ export function PostsModule({ posts: allPosts, onSavePost, onDeletePost, initial
             openEditor(toEditableDraft(selectedPost));
           }}
           onDelete={() => {
-            setSelectedPostId(null);
-            pendingDelete.remove(selectedPost);
+            pendingDelete.remove(selectedPost, () => setSelectedPostId(null));
           }}
         />
       )}

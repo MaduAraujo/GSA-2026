@@ -6,9 +6,9 @@ const SECTIONS: LegalSection[] = [
     title: 'Sobre o serviço',
     body: (
       <p>
-        O Hub GSA 2026 é uma ferramenta gratuita para Embaixadores(as) Estudantis organizarem certificados, prompts,
-        sessões, desafios e demais registros do programa. É um projeto independente, feito pela comunidade, e não é um
-        produto oficial do Google.
+        O Hub GSA é uma ferramenta gratuita para Embaixadores(as) Estudantis organizarem certificados, prompts, sessões,
+        desafios e demais registros do programa. É um projeto independente, feito pela comunidade, e não é um produto
+        oficial do Google.
       </p>
     ),
   },
@@ -92,7 +92,7 @@ export const TermsPage: React.FC = () => (
   <LegalPage
     title="Termos de Uso"
     updatedAt="25 de novembro de 2026"
-    intro="Estes termos explicam as regras para usar o Hub GSA 2026. Ao criar uma conta ou entrar no Hub, você concorda com eles."
+    intro="Estes termos explicam as regras para usar o Hub GSA. Ao criar uma conta ou entrar no Hub, você concorda com eles."
     sections={SECTIONS}
   />
 );

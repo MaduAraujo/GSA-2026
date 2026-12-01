@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { CertificatesModule } from './CertificatesModule';
@@ -219,31 +219,34 @@ describe('CertificatesModule', () => {
     expect(saved.issuer).toBe('');
   });
 
-  it('deletes from the detail view only after the undo window closes', async () => {
+  it('deletes from the detail view only after the user confirms', async () => {
     const user = userEvent.setup();
     const { onDeleteCertificate } = renderModule({ certificates: [makeCertificate({ id: 'c1', title: 'Cert X' })] });
 
     await user.click(screen.getByLabelText('Abrir Cert X'));
     await user.click(screen.getByLabelText('Excluir certificado'));
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.queryByText('Cert X')).not.toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Certificado excluído');
+    const confirmDialog = screen.getByRole('dialog', { name: 'Excluir certificado?' });
+    expect(confirmDialog).toHaveTextContent('Você vai excluir "Cert X". Esta ação não pode ser desfeita.');
     expect(onDeleteCertificate).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole('button', { name: 'Fechar notificação' }));
+    await user.click(within(confirmDialog).getByRole('button', { name: 'Excluir' }));
     await waitFor(() => expect(onDeleteCertificate).toHaveBeenCalledWith('c1'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Certificado excluído');
   });
 
-  it('brings a deleted certificate back when the user clicks "Desfazer"', async () => {
+  it('keeps the certificate when the user cancels the confirmation', async () => {
     const user = userEvent.setup();
     const { onDeleteCertificate } = renderModule({ certificates: [makeCertificate({ title: 'Cert X' })] });
 
     await user.click(screen.getByLabelText('Mais ações para Cert X'));
     await user.click(screen.getByRole('menuitem', { name: 'Excluir' }));
-    expect(screen.queryByText('Cert X')).not.toBeInTheDocument();
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Excluir certificado?' })).getByRole('button', { name: 'Cancelar' }),
+    );
 
-    await user.click(screen.getByRole('button', { name: 'Desfazer' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('Cert X')).toBeInTheDocument();
     expect(onDeleteCertificate).not.toHaveBeenCalled();
   });

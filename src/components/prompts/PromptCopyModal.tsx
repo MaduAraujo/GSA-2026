@@ -45,7 +45,6 @@ export function PromptCopyModal({ prompt, onClose, onCopy }: PromptCopyModalProp
                   id={`copy-var-${v}`}
                   type="text"
                   ref={i === 0 ? firstInputRef : undefined}
-                  placeholder={`Valor para ${v}...`}
                   value={values[v] ?? ''}
                   onChange={(e) => setValues({ ...values, [v]: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl text-sm border border-gray-300 bg-white focus-visible:ring-2 focus-visible:ring-primary/30 focus:border-primary"

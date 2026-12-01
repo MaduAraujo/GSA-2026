@@ -1,7 +1,7 @@
 import { BadgeCheck, ChevronDown, FileText, Globe, Loader2, Plus, Trash2, UploadCloud, X } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 import { usePersistedState } from '../../hooks/usePersistedState';
-import { useUndoableDelete } from '../../hooks/useUndoableDelete';
+import { useConfirmedDelete } from '../../hooks/useConfirmedDelete';
 import type { EarnedBadge } from '../../types';
 import { badgeDisplayName, formatBadgeAddedAt, isBadgeImage } from './badgeFiles';
 import { BadgeViewerModal } from './BadgeViewerModal';
@@ -51,8 +51,10 @@ export const EarnedBadgesSection: React.FC<EarnedBadgesSectionProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const pendingDelete = useUndoableDelete<EarnedBadge>({
+  const pendingDelete = useConfirmedDelete<EarnedBadge>({
     commit: onDelete,
+    title: 'Remover badge?',
+    itemName: (b) => b.fileName,
     message: 'Badge removido',
     errorMessage: 'Não foi possível remover o badge. Ele foi restaurado.',
   });
@@ -143,10 +145,11 @@ export const EarnedBadgesSection: React.FC<EarnedBadgesSectionProps> = ({
 
   const handleDelete = (badge: EarnedBadge) => {
     setError(null);
-    const index = badges.findIndex((b) => b.id === badge.id);
-    const neighbor = badges[index + 1] ?? badges[index - 1];
-    if (viewingId === badge.id) setViewingId(neighbor?.id ?? null);
-    pendingDelete.remove(badge);
+    pendingDelete.remove(badge, () => {
+      const index = badges.findIndex((b) => b.id === badge.id);
+      const neighbor = badges[index + 1] ?? badges[index - 1];
+      if (viewingId === badge.id) setViewingId(neighbor?.id ?? null);
+    });
   };
 
   const [favoriteOverrides, setFavoriteOverrides] = useState<Record<string, boolean>>({});

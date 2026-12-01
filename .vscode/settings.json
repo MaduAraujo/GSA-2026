@@ -1,3 +1,4 @@
 {
-  "css.lint.validProperties": ["mso-hide"]
+  "css.lint.validProperties": ["mso-hide"],
+  "css.lint.unknownAtRules": "ignore"
 }

@@ -2,7 +2,7 @@ import { Download, FileText, Paperclip, Trash2, Upload } from 'lucide-react';
 import { buttonClasses } from '../ui/buttonClasses';
 import { Modal, ModalHeader } from '../ui/Modal';
 import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import { useUndoableDelete } from '../../hooks/useUndoableDelete';
+import { useConfirmedDelete } from '../../hooks/useConfirmedDelete';
 import { SupabaseStorageService } from '../../services/supabaseStorage';
 import type { PromptDoc } from '../../types';
 import { errorMessage } from '../../utils/errors';
@@ -75,13 +75,15 @@ export function PromptDocsLibraryModal({
     if (file) void upload(file);
   };
 
-  const pendingDelete = useUndoableDelete<PromptDoc>({
+  const pendingDelete = useConfirmedDelete<PromptDoc>({
     commit: async (doc) => {
       await onDeletePromptDoc(doc.id);
       if (doc.filePath) {
         SupabaseStorageService.deletePromptDocFile(doc.filePath).catch(() => {});
       }
     },
+    title: 'Excluir documento?',
+    itemName: (d) => d.name,
     message: 'Documento excluído',
     errorMessage: 'Não foi possível excluir o documento. Ele foi restaurado.',
   });

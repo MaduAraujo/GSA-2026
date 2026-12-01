@@ -117,7 +117,7 @@ export const PrivacyPage: React.FC = () => (
   <LegalPage
     title="Política de Privacidade"
     updatedAt="25 de novembro de 2026"
-    intro="O Hub GSA 2026 ajuda Embaixadores(as) Estudantis a organizar a própria jornada no programa. Esta política explica quais dados usamos, por quê e como você controla essas informações."
+    intro="O Hub GSA ajuda Embaixadores(as) Estudantis a organizar a própria jornada no programa. Esta política explica quais dados usamos, por quê e como você controla essas informações."
     sections={SECTIONS}
   />
 );

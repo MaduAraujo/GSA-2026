@@ -3,6 +3,7 @@ import * as webpush from 'web-push';
 import { pushTestRequestSchema } from '../../shared/aiSchemas.js';
 import { adminClient, hasVapidKeys, isProduction, VAPID_PUBLIC_KEY } from '../config.js';
 import { HttpError, parseBody, requireAuth } from '../http.js';
+import { runEventReminderPushScan } from './eventReminders.js';
 
 const INACTIVITY_THRESHOLD_DAYS = 7;
 
@@ -33,7 +34,7 @@ export async function runInactivityPushScan() {
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
         JSON.stringify({
-          title: 'Hub GSA 2026',
+          title: 'Hub GSA',
           body: 'Já faz um tempo desde o seu último post! Que tal gerar um novo conteúdo com IA hoje?',
           url: '/',
         }),
@@ -71,7 +72,7 @@ pushRouter.post('/test', requireAuth, async (req, res) => {
   await webpush.sendNotification(
     subscription as webpush.PushSubscription,
     JSON.stringify({
-      title: 'Hub GSA 2026',
+      title: 'Hub GSA',
       body: 'Notificação de teste — as notificações push estão funcionando! 🚀',
       url: '/',
     }),
@@ -81,7 +82,7 @@ pushRouter.post('/test', requireAuth, async (req, res) => {
 
 export const cronRouter = Router();
 
-async function handleInactivityScan(req: Request, res: Response) {
+function assertCronAuthorized(req: Request) {
   const cronSecret = process.env.CRON_SECRET;
   if (!cronSecret && isProduction) {
     throw new HttpError(500, 'CRON_SECRET não configurado.');
@@ -89,9 +90,21 @@ async function handleInactivityScan(req: Request, res: Response) {
   if (cronSecret && req.headers.authorization !== `Bearer ${cronSecret}`) {
     throw new HttpError(401, 'Não autorizado.');
   }
+}
+
+async function handleInactivityScan(req: Request, res: Response) {
+  assertCronAuthorized(req);
   await runInactivityPushScan();
   res.json({ success: true });
 }
 
+async function handleEventReminders(req: Request, res: Response) {
+  assertCronAuthorized(req);
+  const result = await runEventReminderPushScan();
+  res.json({ success: true, ...result });
+}
+
 cronRouter.get('/inactivity-scan', handleInactivityScan);
 cronRouter.post('/inactivity-scan', handleInactivityScan);
+cronRouter.get('/event-reminders', handleEventReminders);
+cronRouter.post('/event-reminders', handleEventReminders);

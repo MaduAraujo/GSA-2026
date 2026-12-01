@@ -8,6 +8,7 @@ import { aiRouter } from './routes/ai.js';
 import { portfolioRouter } from './routes/portfolio.js';
 import { cronRouter, pushRouter, runInactivityPushScan } from './routes/push.js';
 
+export { runEventReminderPushScan } from './routes/eventReminders.js';
 export { runInactivityPushScan };
 
 export const app = express();

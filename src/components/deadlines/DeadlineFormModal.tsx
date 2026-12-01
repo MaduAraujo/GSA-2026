@@ -73,7 +73,6 @@ export function DeadlineFormModal({ formData, onChange, isSaving, onSubmit, onCl
               type="text"
               required
               maxLength={120}
-              placeholder="Ex.: Entrega do desafio da semana"
               value={formData.title || ''}
               onChange={(e) => set({ title: e.target.value })}
               className={inputClass}
@@ -84,12 +83,7 @@ export function DeadlineFormModal({ formData, onChange, isSaving, onSubmit, onCl
             <label htmlFor="deadline-form-date" className={labelClass}>
               Data <span className="text-danger-600">*</span>
             </label>
-            <DatePicker
-              id="deadline-form-date"
-              value={formData.date || ''}
-              onChange={(date) => set({ date })}
-              placeholder="Selecione uma data"
-            />
+            <DatePicker id="deadline-form-date" value={formData.date || ''} onChange={(date) => set({ date })} />
             <div className="mt-2 flex flex-wrap gap-2" aria-label="Atalhos de data">
               {dateShortcuts.map((shortcut) => (
                 <button
@@ -168,7 +162,6 @@ export function DeadlineFormModal({ formData, onChange, isSaving, onSubmit, onCl
               id="deadlines-observacoes"
               rows={3}
               maxLength={NOTES_MAX_LENGTH}
-              placeholder="Detalhes, links ou lembretes"
               value={formData.notes || ''}
               onChange={(e) => set({ notes: e.target.value })}
               className={`${inputClass} resize-none`}

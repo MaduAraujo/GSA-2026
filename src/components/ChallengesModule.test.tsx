@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChallengesModule } from './ChallengesModule';
@@ -110,7 +110,7 @@ describe('ChallengesModule', () => {
     expect(onSaveChallenge.mock.calls[0]![0].status).toBe('Em Andamento');
   });
 
-  it('hides a deleted item right away and lets the user undo it', async () => {
+  it('asks for confirmation before deleting, and keeps the item when the user cancels', async () => {
     const user = userEvent.setup();
     const onDeleteChallenge = vi.fn();
     renderModule(
@@ -125,11 +125,19 @@ describe('ChallengesModule', () => {
     );
     await user.click(screen.getByRole('button', { name: /Mais ações para/ }));
     await user.click(screen.getByRole('menuitem', { name: 'Excluir' }));
-    expect(screen.queryByRole('button', { name: /Mais ações para/ })).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Desfazer' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Excluir desafio?' })).getByRole('button', { name: 'Cancelar' }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Mais ações para/ })).toBeInTheDocument();
     expect(onDeleteChallenge).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /Mais ações para/ }));
+    await user.click(screen.getByRole('menuitem', { name: 'Excluir' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Excluir desafio?' })).getByRole('button', { name: 'Excluir' }),
+    );
+    await waitFor(() => expect(onDeleteChallenge).toHaveBeenCalledTimes(1));
   });
 
   it('keeps the submit button disabled until title and description are filled', async () => {

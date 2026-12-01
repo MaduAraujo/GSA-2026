@@ -1,6 +1,6 @@
 <div align="center">
 
-# Hub GSA 2026
+# Hub GSA
 
 ### Portal dos Embaixadores(as) Estudantis do Google
 
@@ -29,7 +29,7 @@
 
 ## Sobre o Projeto
 
-O **Hub GSA 2026** é um sistema web + PWA para os Embaixadores(as) Estudantis do Google 2026. Ele reúne num só lugar o que o programa proporciona: certificados e badges, prompts, posts, desafios, sessões, galeria, pontuação semanal, prazos e um portfólio público para compartilhar as conquistas.
+O **Hub GSA** é um sistema web + PWA para os Embaixadores(as) Estudantis do Google 2026. Ele reúne num só lugar o que o programa proporciona: certificados e badges, prompts, posts, desafios, sessões, galeria, pontuação semanal, prazos e um portfólio público para compartilhar as conquistas.
 
 Antes do Hub, essas informações ficavam espalhadas entre planilhas, pastas no Drive, formulários e grupos de mensagem. O Hub organiza tudo por embaixador(a), lembra dos prazos e transforma o histórico do programa em um portfólio pronto para mostrar.
 
@@ -38,7 +38,7 @@ Antes do Hub, essas informações ficavam espalhadas entre planilhas, pastas no 
 ### Demonstração
 
 <p align="center">
-  <img src="README/inicio.png" alt="Página inicial pública do Hub GSA 2026 com o botão Entrar" width="900">
+  <img src="README/inicio.png" alt="Página inicial pública do Hub GSA com o botão Entrar" width="900">
   <br><em>Página inicial</em>
 </p>
 
@@ -129,6 +129,10 @@ Antes do Hub, essas informações ficavam espalhadas entre planilhas, pastas no 
 <td align="center" width="50%"><img src="README/prazos.png" alt="Prazos" width="440"><br><em>Prazos</em></td>
 <td align="center" width="50%"><img src="README/grupo-de-estudos.png" alt="Grupo de Estudos" width="440"><br><em>Grupo de Estudos</em></td>
 </tr>
+<tr>
+<td align="center" width="50%"><img src="README/evento.png" alt="Evento" width="440"><br><em>Evento</em></td>
+<td></td>
+</tr>
 </table>
 
 #### Informações
@@ -183,16 +187,17 @@ As abas ficam agrupadas na barra lateral (no celular, as principais ficam na bar
 | **Desafios**         | Desafios do programa por tipo e status, com plataforma, link da publicação e fotos, vídeos e músicas |
 | **Prazos**           | Entregas do programa por semana, com pontos e aviso de atraso                                        |
 | **Grupo de Estudos** | Eventos organizados pelo(a) embaixador(a)                                                            |
+| **Evento**           | Encontros presenciais com data, horário, local e estado, com contagem regressiva e lembretes push    |
 
 **Informações**
 
-| Página                  | Descrição                                           |
-| ----------------------- | --------------------------------------------------- |
-| **Agenda**              | Calendário do programa                              |
-| **Acervo de Encontros** | Encontros anteriores, cada um com resumo            |
-| **Níveis**              | Níveis do programa, o nível atual e o próximo marco |
-| **Diretrizes**          | Regras e boas práticas do programa                  |
-| **Suporte**             | Canal de contato com a equipe                       |
+| Página                  | Descrição                                                                              |
+| ----------------------- | -------------------------------------------------------------------------------------- |
+| **Agenda**              | Calendário do programa                                                                 |
+| **Acervo de Encontros** | Encontros anteriores, cada um com resumo; dá para adicionar os seus próprios encontros |
+| **Níveis**              | Níveis do programa, o nível atual e o próximo marco                                    |
+| **Diretrizes**          | Regras e boas práticas do programa                                                     |
+| **Suporte**             | Canal de contato com a equipe                                                          |
 
 Além das abas, há a página inicial pública, o **portfólio público**, perfil, configurações (tema claro e escuro) e notificações push.
 
@@ -221,21 +226,21 @@ O Hub usa a API da [Groq](https://groq.com/), sempre pelo servidor: a chave da I
 ### Visão Geral
 
 <p align="center">
-  <img src="README/arquitetura.svg" alt="Diagrama de arquitetura: o navegador (PWA) carrega o front estático da Vercel, chama a API Express com o JWT do usuário e fala direto com o Supabase (Auth, PostgreSQL e Storage). A API usa a service_role no Supabase, chama a Groq para a IA e envia notificações Web Push; um cron diário da Vercel aciona o aviso de inatividade" width="840">
+  <img src="README/arquitetura.svg" alt="Diagrama de arquitetura: o navegador (PWA) carrega o front estático da Vercel, chama a API Express com o JWT do usuário e fala direto com o Supabase (Auth, PostgreSQL e Storage). A API usa a service_role no Supabase, chama a Groq para a IA e envia notificações Web Push; dois crons diários da Vercel acionam o aviso de inatividade e os lembretes de eventos" width="840">
   <br><em>Arquitetura</em>
 </p>
 
 O navegador fala direto com o Supabase para os dados do dia a dia, usando o token do usuário logado. Quem decide o que cada pessoa pode ler ou alterar é o próprio PostgreSQL, pelas políticas de Row Level Security. O servidor Express só entra no que não pode rodar no navegador: IA, portfólio público, push e tarefas agendadas.
 
-| Peça                | Papel                                                                                                                                     |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Navegador (PWA)** | React com cache persistido (TanStack Query) e service worker com precache e notificações push                                             |
-| **Vercel**          | Entrega os arquivos estáticos, roda a API (`api/index.ts`) como Vercel Function, envia os cabeçalhos de segurança e dispara o cron diário |
-| **Auth**            | Login com e-mail e senha ou Google, confirmação de e-mail e redefinição de senha                                                          |
-| **PostgreSQL**      | Tabelas por domínio com RLS por usuário e controle de limite de uso da IA                                                                 |
-| **Storage**         | Certificados, badges, fotos, vídeos e materiais, por usuário                                                                              |
-| **API (Express)**   | Rotas de IA, portfólio público, push e cron, com validação Zod                                                                            |
-| **Groq**            | Modelos de IA, chamados só pelo servidor                                                                                                  |
+| Peça                | Papel                                                                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Navegador (PWA)** | React com cache persistido (TanStack Query) e service worker com precache e notificações push                                                |
+| **Vercel**          | Entrega os arquivos estáticos, roda a API (`api/index.ts`) como Vercel Function, envia os cabeçalhos de segurança e dispara os crons diários |
+| **Auth**            | Login com e-mail e senha ou Google, confirmação de e-mail e redefinição de senha                                                             |
+| **PostgreSQL**      | Tabelas por domínio com RLS por usuário e controle de limite de uso da IA                                                                    |
+| **Storage**         | Certificados, badges, fotos, vídeos e materiais, por usuário                                                                                 |
+| **API (Express)**   | Rotas de IA, portfólio público, push e cron, com validação Zod                                                                               |
+| **Groq**            | Modelos de IA, chamados só pelo servidor                                                                                                     |
 
 ### Stack
 
@@ -255,8 +260,8 @@ O navegador fala direto com o Supabase para os dados do dia a dia, usando o toke
 
 - **Isolamento por usuário.** RLS em todas as tabelas. O portfólio público não abre o banco para anônimos: ele passa pela rota `/api/portfolio/:slug`, que só devolve o que a pessoa marcou como visível.
 - **Offline e instalável.** PWA com precache dos assets e cache das consultas salvo no aparelho, então as telas abrem mesmo sem conexão.
-- **Lembretes.** Notificações push e um cron diário que avisa quem está há 7 dias sem publicar.
-- **Desfazer em vez de confirmar.** Exclusões mostram um aviso com "Desfazer" em vez de pedir confirmação.
+- **Lembretes.** Notificações push e dois crons diários: um avisa quem está há 7 dias sem publicar e o outro manda a contagem regressiva dos eventos presenciais cadastrados, com alerta no dia.
+- **Confirmação antes de excluir.** Toda exclusão abre um card que pede para confirmar ou cancelar, para nada ser apagado por engano.
 - **Estado na URL.** Filtros e buscas ficam na URL, então uma tela filtrada pode ser compartilhada ou recarregada.
 - **Acessibilidade.** Foco visível, armadilha de foco nos modais e navegação por teclado.
 - **Testes e CI.** Um arquivo de teste para cada componente, serviço e rota, com cobertura mínima exigida no CI, e testes E2E com o Supabase simulado na camada de rede.
@@ -311,10 +316,10 @@ npx supabase migration repair --status applied 20260830000000
 
 Os modelos de e-mail ficam em `supabase/templates/`:
 
-| Arquivo             | Modelo do Supabase | Assunto                               |
-| ------------------- | ------------------ | ------------------------------------- |
-| `confirmation.html` | Confirm signup     | Confirme seu cadastro no Hub GSA 2026 |
-| `recovery.html`     | Reset Password     | Redefina sua senha do Hub GSA 2026    |
+| Arquivo             | Modelo do Supabase | Assunto                          |
+| ------------------- | ------------------ | -------------------------------- |
+| `confirmation.html` | Confirm signup     | Confirme seu cadastro no Hub GSA |
+| `recovery.html`     | Reset Password     | Redefina sua senha do Hub GSA    |
 
 O `supabase/config.toml` já os usa no Supabase local. **O projeto hospedado não lê o `config.toml`:** cole o conteúdo de cada arquivo e o assunto em Authentication → Emails → Templates.
 
@@ -351,7 +356,7 @@ Todas ficam no `.env` (local) e nas Environment Variables do projeto na Vercel (
 | `GROQ_API_KEY`                                                  | Para a IA              | Crie em [console.groq.com](https://console.groq.com/keys)                                                                             |
 | `GROQ_TEXT_MODEL` e `GROQ_VISION_MODEL`                         | Não                    | Trocam os modelos padrão sem mexer no código                                                                                          |
 | `SUPABASE_SERVICE_ROLE_KEY`                                     | Em produção            | Supabase → Project Settings → API. Usada pelo portfólio público, pelo limite de uso da IA e pelo cron. **Nunca** vai para o navegador |
-| `CRON_SECRET`                                                   | Em produção            | Qualquer texto aleatório longo, por exemplo `openssl rand -hex 32`. A Vercel o envia ao chamar o cron                                 |
+| `CRON_SECRET`                                                   | Em produção            | Qualquer texto aleatório longo, por exemplo `openssl rand -hex 32`. A Vercel o envia ao chamar os crons                               |
 | `APP_URL`                                                       | Não                    | Endereço público do app                                                                                                               |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_CONTACT_EMAIL` | Para notificações push | `npx web-push generate-vapid-keys`                                                                                                    |
 | `VITE_SENTRY_DSN` e `VITE_APP_VERSION`                          | Não                    | Projeto no Sentry, para monitorar erros                                                                                               |
@@ -393,7 +398,7 @@ npm start
 
 1. **Crie a conta** em `/cadastro`, com e-mail e senha ou com o Google, e confirme o e-mail.
 2. **Cadastre o que já tem:** certificados, badges, posts, sessões e desafios. No certificado, a IA preenche título, emissor e habilidades a partir do arquivo.
-3. **Acompanhe o programa** pelas abas Prazos, Pontuação e Agenda, e ative as notificações push no perfil para receber lembretes.
+3. **Acompanhe o programa** pelas abas Prazos, Pontuação e Agenda, cadastre seus encontros presenciais na aba Evento e ative as notificações push para receber lembretes.
 4. **Compartilhe o portfólio:** defina o endereço público no perfil e escolha quais certificados e badges aparecem em `/p/seu-slug`.
 
 ### Exemplos de API

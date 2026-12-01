@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { DatePicker } from './DatePicker';
 
 describe('DatePicker', () => {
-  it('shows a placeholder when no date is selected', () => {
+  it('shows no placeholder text when no date is selected', () => {
     render(<DatePicker value="" onChange={vi.fn()} />);
-    expect(screen.getByText('Selecionar data')).toBeInTheDocument();
+    expect(screen.getByRole('button')).not.toHaveTextContent(/\S/);
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false');
   });
 

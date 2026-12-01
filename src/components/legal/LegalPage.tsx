@@ -29,7 +29,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ title, intro, updatedAt, s
   <div className="min-h-screen bg-gray-50 font-sans">
     <header className="sticky top-0 z-30 bg-gray-50/90 backdrop-blur-sm border-b border-gray-200">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <a href="/" aria-label="Hub GSA 2026 — página inicial" className="flex items-center">
+        <a href="/" aria-label="Hub GSA — página inicial" className="flex items-center">
           <BrandLogo className="w-10 h-10 shrink-0" />
         </a>
         <a
@@ -71,7 +71,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ title, intro, updatedAt, s
     <footer className="border-t border-gray-200 bg-white py-6">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-xs text-gray-600 space-y-2 text-center">
         <LegalFooterLinks />
-        <p>© 2026 Hub GSA 2026. Todos os direitos reservados.</p>
+        <p>© 2026 Hub GSA. Todos os direitos reservados.</p>
       </div>
     </footer>
   </div>

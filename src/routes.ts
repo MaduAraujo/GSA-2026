@@ -9,6 +9,7 @@ export type AppTab =
   | 'referenceLinks'
   | 'deadlines'
   | 'studyGuide'
+  | 'event'
   | 'analytics';
 
 export const TAB_PATHS: Record<AppTab, string> = {
@@ -22,6 +23,7 @@ export const TAB_PATHS: Record<AppTab, string> = {
   referenceLinks: '/referencias',
   deadlines: '/prazos',
   studyGuide: '/grupo-de-estudos',
+  event: '/evento',
   analytics: '/analytics',
 };
 

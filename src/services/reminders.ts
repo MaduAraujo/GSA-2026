@@ -39,7 +39,7 @@ export const RemindersService = {
     const daysSincePost = lastPostDate ? (now - new Date(lastPostDate).getTime()) / (1000 * 60 * 60 * 24) : Infinity;
     if (daysSincePost < REMINDER_INTERVAL_DAYS) return;
 
-    new Notification('Hub GSA 2026', {
+    new Notification('Hub GSA', {
       body: 'Já faz um tempo desde o seu último post! Que tal gerar um novo conteúdo com IA hoje?',
       icon: '/icons/icon-192.png',
       tag: 'weekly-content-reminder',

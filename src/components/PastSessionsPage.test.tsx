@@ -116,4 +116,42 @@ describe('PastSessionsList', () => {
     await user.click(screen.getByRole('button', { name: 'Registrar presença em Gemini Live' }));
     expect(onRegister).toHaveBeenCalledWith('gemini-04-gemini-live');
   });
+
+  it('lists user-created encontros after the official ones with their people', () => {
+    renderList({
+      customSessions: [
+        {
+          id: 'c1',
+          title: 'Meu encontro',
+          series: 'Extra',
+          date: '05/12',
+          people: [{ role: 'Creator', names: 'Fulana' }],
+          custom: true,
+        },
+      ],
+    });
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(14);
+    expect(items[13]).toHaveTextContent('Meu encontro');
+    expect(items[13]).toHaveTextContent('05/12');
+    expect(items[13]).toHaveTextContent('Creator:Fulana');
+    expect(items[13]).toHaveTextContent('Adicionado por você');
+  });
+
+  it('creates an encontro with its summary file', async () => {
+    const user = userEvent.setup();
+    const onCreate = vi.fn().mockResolvedValue(undefined);
+    renderList({ onCreate });
+
+    await user.click(screen.getByRole('button', { name: 'Novo encontro' }));
+    const dialog = screen.getByRole('dialog');
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
+    await user.type(screen.getByLabelText('Série (opcional)'), 'Sessão 07');
+    await user.type(screen.getByLabelText('Título *'), 'Novo tema');
+    await user.type(screen.getByLabelText('Nomes da pessoa 1'), 'Ana, Bia');
+    const file = new File(['x'], 'resumo.pdf', { type: 'application/pdf' });
+    await user.upload(screen.getByLabelText('Arquivo do resumo'), file);
+    expect(dialog).toHaveTextContent('resumo.pdf');
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
+  });
 });
