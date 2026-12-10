@@ -8,6 +8,8 @@ import { isHttpUrl } from '../utils/safeUrl';
 import { formatDateBR } from '../utils/date';
 import { badgeDisplayName, isBadgeImage } from './certificates/badgeFiles';
 
+export const PUBLIC_PORTFOLIO_REFRESH_MS = 15_000;
+
 interface PublicPortfolioPageProps {
   slug: string;
 }
@@ -19,6 +21,9 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ slug }
     retry: false,
     staleTime: 0,
     refetchOnWindowFocus: true,
+    // Mantém o link sempre atualizado: mudanças no portfólio aparecem sem recarregar a página.
+    refetchInterval: PUBLIC_PORTFOLIO_REFRESH_MS,
+    refetchIntervalInBackground: false,
     meta: NO_PERSIST_META,
   });
 
@@ -30,7 +35,8 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ slug }
     );
   }
 
-  if (status === 'error' || !data) {
+  // Uma falha momentânea numa atualização automática mantém os dados já exibidos.
+  if (!data) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
         <div className="text-center space-y-3 max-w-sm">

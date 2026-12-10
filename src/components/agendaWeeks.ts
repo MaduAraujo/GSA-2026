@@ -19,6 +19,7 @@ export const AGENDA_WEEKS: Array<{ week: number; start: string; end: string; url
   { week: 13, url: `${AGENDA_BASE_URL}/semana13`, start: '16/11', end: '22/11' },
   { week: 14, url: `${AGENDA_BASE_URL}/semana14`, start: '23/11', end: '29/11' },
   { week: 15, url: `${AGENDA_BASE_URL}/semana15`, start: '30/11', end: '06/12' },
+  { week: 16, url: `${AGENDA_BASE_URL}/semana16`, start: '07/12', end: '13/12' },
 ];
 
 const toDate = (dayMonth: string, endOfDay = false) => {

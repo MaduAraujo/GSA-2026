@@ -1,2 +1,1 @@
-export const POPUP_BLOCKED_MESSAGE =
-  'Não foi possível abrir a janela de exportação. Verifique se o bloqueador de pop-ups está desativado.';
+export const PDF_EXPORT_FAILED_MESSAGE = 'Não foi possível gerar o PDF. Tente novamente.';

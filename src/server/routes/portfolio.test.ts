@@ -15,15 +15,15 @@ function chain(result: Result) {
   return c;
 }
 
-function mockAdmin(tables: Record<string, Result>, createSignedUrls = vi.fn()) {
+function mockAdmin(tables: Record<string, Result>, createSignedUrl = vi.fn()) {
   const chains: Record<string, ReturnType<typeof chain>> = {};
   vi.doMock('@supabase/supabase-js', () => ({
     createClient: () => ({
       from: (table: string) => (chains[table] = chain(tables[table] ?? { data: null, error: null })),
-      storage: { from: () => ({ createSignedUrls }) },
+      storage: { from: () => ({ createSignedUrl }) },
     }),
   }));
-  return { chains, createSignedUrls };
+  return { chains, createSignedUrl };
 }
 
 async function loadApp() {
@@ -68,11 +68,8 @@ describe('GET /api/portfolio/:slug', () => {
     expect(chains.profiles!.eq).toHaveBeenCalledWith('is_public', true);
   });
 
-  it('returns only identity, certificates and favorite badges with signed URLs', async () => {
-    const createSignedUrls = vi.fn().mockResolvedValue({
-      data: [{ path: 'u1/earned-badges/1-b.png', signedUrl: 'https://signed/b' }],
-      error: null,
-    });
+  it('returns only identity, certificates and favorite badges with stable (non-expiring) badge URLs', async () => {
+    const createSignedUrl = vi.fn();
     const { chains } = mockAdmin(
       {
         profiles: {
@@ -94,9 +91,9 @@ describe('GET /api/portfolio/:slug', () => {
           ],
           error: null,
         },
-        earned_badges: { data: [{ id: 'b1', file_name: 'b.png', file_path: 'u1/earned-badges/1-b.png' }], error: null },
+        earned_badges: { data: [{ id: 'b1', file_name: 'b.png' }], error: null },
       },
-      createSignedUrls,
+      createSignedUrl,
     );
     const app = await loadApp();
 
@@ -108,13 +105,51 @@ describe('GET /api/portfolio/:slug', () => {
       certificates: [
         { id: 'c1', title: 'Cloud', issuer: 'Google', issueDate: '2026-01-01', description: 'd', hours: 2 },
       ],
-      badges: [{ id: 'b1', fileName: 'b.png', url: 'https://signed/b' }],
+      badges: [{ id: 'b1', fileName: 'b.png', url: '/api/portfolio/ana-1234/badges/b1' }],
     });
     expect(chains.profiles!.select).toHaveBeenCalledWith('id, name, role, university, avatar_url');
     expect(chains.earned_badges!.eq).toHaveBeenCalledWith('is_favorite', true);
     expect(chains.certificates!.eq).toHaveBeenCalledWith('show_in_portfolio', true);
     expect(chains.earned_badges!.eq).toHaveBeenCalledWith('user_id', 'u1');
-    expect(createSignedUrls).toHaveBeenCalledWith(['u1/earned-badges/1-b.png'], 3600);
+    expect(createSignedUrl).not.toHaveBeenCalled();
+  });
+
+  it('redirects a badge URL to a freshly signed file URL on every request', async () => {
+    let n = 0;
+    const createSignedUrl = vi.fn(() =>
+      Promise.resolve({ data: { signedUrl: `https://signed/b?v=${++n}` }, error: null }),
+    );
+    const { chains } = mockAdmin(
+      {
+        profiles: { data: { id: 'u1' }, error: null },
+        earned_badges: { data: { file_path: 'u1/earned-badges/1-b.png' }, error: null },
+      },
+      createSignedUrl,
+    );
+    const app = await loadApp();
+
+    const first = await request(app).get('/api/portfolio/ana-1234/badges/b1');
+    expect(first.status).toBe(302);
+    expect(first.headers.location).toBe('https://signed/b?v=1');
+    expect(first.headers['cache-control']).toBe('no-store');
+    const second = await request(app).get('/api/portfolio/ana-1234/badges/b1');
+    expect(second.headers.location).toBe('https://signed/b?v=2');
+
+    expect(createSignedUrl).toHaveBeenCalledWith('u1/earned-badges/1-b.png', 300);
+    expect(chains.profiles!.eq).toHaveBeenCalledWith('is_public', true);
+    expect(chains.earned_badges!.eq).toHaveBeenCalledWith('user_id', 'u1');
+    expect(chains.earned_badges!.eq).toHaveBeenCalledWith('is_favorite', true);
+  });
+
+  it('returns 404 for a badge that is not featured or whose portfolio is private', async () => {
+    const createSignedUrl = vi.fn();
+    mockAdmin(
+      { profiles: { data: { id: 'u1' }, error: null }, earned_badges: { data: null, error: null } },
+      createSignedUrl,
+    );
+    const app = await loadApp();
+    expect((await request(app).get('/api/portfolio/ana-1234/badges/b9')).status).toBe(404);
+    expect(createSignedUrl).not.toHaveBeenCalled();
   });
 
   it('rate limits a single IP after 60 requests per minute', async () => {

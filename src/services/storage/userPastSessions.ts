@@ -2,6 +2,7 @@ import { supabase } from '../supabaseClient';
 import type { Tables } from '../../types/database';
 import {
   isPastSessionRole,
+  normalizeAllCaps,
   type NewPastSessionInput,
   type PastSession,
   type PastSessionPerson,
@@ -22,8 +23,8 @@ export function rowToUserPastSession(row: Tables<'user_past_sessions'>): PastSes
   const [, month = '', day = ''] = row.session_date.split('-');
   return {
     id: row.id,
-    title: row.title,
-    series: row.series ?? undefined,
+    title: normalizeAllCaps(row.title),
+    series: row.series ? normalizeAllCaps(row.series) : undefined,
     date: `${day}/${month}`,
     people: parsePeople(row.people),
     custom: true,
@@ -48,8 +49,8 @@ export async function createUserPastSession(input: NewPastSessionInput, summaryF
     .from('user_past_sessions')
     .insert({
       user_id: userId,
-      title: input.title.trim(),
-      series: input.series?.trim() || null,
+      title: normalizeAllCaps(input.title.trim()),
+      series: input.series?.trim() ? normalizeAllCaps(input.series.trim()) : null,
       session_date: input.date,
       people,
     })

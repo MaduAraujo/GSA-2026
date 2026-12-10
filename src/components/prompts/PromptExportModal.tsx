@@ -4,7 +4,7 @@ import { Modal, ModalHeader } from '../ui/Modal';
 import { useState } from 'react';
 import type { PromptItem } from '../../types';
 import { exportPromptsAsPdf } from '../../utils/promptsExport';
-import { POPUP_BLOCKED_MESSAGE } from '../../utils/popup';
+import { PDF_EXPORT_FAILED_MESSAGE } from '../../utils/popup';
 import { useToast } from '../../app/ToastProvider';
 import { matchesPromptSearch } from './promptSearch';
 
@@ -44,7 +44,7 @@ export function PromptExportModal({ prompts, initialSelectedIds, onClose }: Prom
 
   const handleExport = () => {
     if (!exportPromptsAsPdf(prompts.filter((p) => selectedIds.has(p.id)))) {
-      toast.show({ message: POPUP_BLOCKED_MESSAGE, tone: 'error' });
+      toast.show({ message: PDF_EXPORT_FAILED_MESSAGE, tone: 'error' });
       return;
     }
     onClose();

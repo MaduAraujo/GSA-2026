@@ -661,20 +661,20 @@ describe('PromptsVaultModule', () => {
       expect(within(dialog).getByText('2 de 2 selecionados')).toBeInTheDocument();
     });
 
-    it('keeps the export dialog open and shows a toast when the popup is blocked', async () => {
+    it('keeps the export dialog open and shows a toast when the PDF cannot be generated', async () => {
       const user = userEvent.setup();
-      vi.stubGlobal(
-        'open',
-        vi.fn(() => null),
-      );
+      const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockImplementation(() => {
+        throw new Error('fail');
+      });
+      vi.spyOn(console, 'error').mockImplementation(() => {});
       renderModule({ prompts: [makePrompt({ id: 'p1', title: 'Prompt A' })] });
       await user.click(screen.getByRole('button', { name: 'Exportar prompts em PDF' }));
       const dialog = screen.getByRole('dialog', { name: 'Exportar em PDF' });
       await user.click(within(dialog).getByRole('button', { name: /^Exportar/ }));
 
-      expect(await screen.findByText(/bloqueador de pop-ups/)).toBeInTheDocument();
+      expect(await screen.findByText(/Não foi possível gerar o PDF/)).toBeInTheDocument();
       expect(screen.getByRole('dialog', { name: 'Exportar em PDF' })).toBeInTheDocument();
-      vi.unstubAllGlobals();
+      createObjectURL.mockRestore();
     });
 
     it('asks for an in-app confirmation before deleting a library document', async () => {

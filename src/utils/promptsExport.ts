@@ -1,64 +1,52 @@
 import { type PromptItem } from '../types';
+import { downloadPdf, SimplePdf, type TextStyle } from './simplePdf';
 
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
+type Block = [text: string, style: TextStyle];
 
-export function exportPromptsAsPdf(prompts: PromptItem[]): boolean {
+const BLUE: [number, number, number] = [26, 115, 232];
+const YELLOW: [number, number, number] = [251, 188, 4];
+const GRAY: [number, number, number] = [95, 99, 104];
+const DARK_GRAY: [number, number, number] = [60, 64, 67];
+
+export function buildPromptsPdf(prompts: PromptItem[]): SimplePdf {
+  const pdf = new SimplePdf();
   const sorted = [...prompts].sort((a, b) => a.section.localeCompare(b.section) || a.title.localeCompare(b.title));
 
-  const rows = sorted
-    .map(
-      (p) => `
-    <div class="prompt">
-      <div class="prompt-header">
-        <h3>${escapeHtml(p.title)}</h3>
-        <span class="badge">${escapeHtml(p.section)}</span>
-      </div>
-      ${p.description ? `<p class="desc">${escapeHtml(p.description)}</p>` : ''}
-      <pre class="text">${escapeHtml(p.promptText)}</pre>
-      ${p.tags?.length ? `<p class="tags">${p.tags.map((t) => `#${escapeHtml(t)}`).join('  ')}</p>` : ''}
-    </div>
-  `,
-    )
-    .join('');
+  pdf.text('Prompts', { size: 22, bold: true });
+  pdf.text(
+    `${prompts.length} prompt${prompts.length === 1 ? '' : 's'} exportado${prompts.length === 1 ? '' : 's'} • Hub GSA`,
+    { size: 11, color: GRAY, spaceBefore: 2 },
+  );
+  pdf.rule({ color: YELLOW, width: 2.5, spaceBefore: 12, spaceAfter: 6 });
 
-  const html = `<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8" />
-<title>Prompts — Hub GSA</title>
-<style>
-  body { font-family: 'Segoe UI', Arial, sans-serif; color: #202124; margin: 0; padding: 40px; }
-  header { border-bottom: 3px solid #FBBC04; padding-bottom: 20px; margin-bottom: 24px; }
-  h1 { margin: 0 0 4px; font-size: 26px; }
-  .subtitle { color: #5F6368; font-size: 13px; margin: 0; }
-  .prompt { border: 1px solid #E8EAED; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; page-break-inside: avoid; }
-  .prompt-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-  .prompt h3 { margin: 0; font-size: 15px; }
-  .badge { font-size: 10px; font-weight: 700; background: #FBBC04; color: #202124; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
-  .desc { font-size: 12px; color: #3C4043; margin: 6px 0; }
-  .text { font-size: 11px; color: #202124; background: #F8F9FA; border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; font-family: 'Consolas', monospace; margin: 8px 0; }
-  .tags { font-size: 11px; color: #1A73E8; margin: 4px 0 0; }
-  @media print { body { padding: 12px; } }
-</style>
-</head>
-<body>
-  <header>
-    <h1>Prompts</h1>
-    <p class="subtitle">${prompts.length} prompt${prompts.length === 1 ? '' : 's'} exportado${prompts.length === 1 ? '' : 's'} • Hub GSA</p>
-  </header>
-  ${rows || '<p>Nenhum prompt selecionado.</p>'}
-</body>
-</html>`;
+  if (sorted.length === 0) {
+    pdf.text('Nenhum prompt selecionado.', { size: 11, color: GRAY, spaceBefore: 6 });
+  }
 
-  const printWindow = window.open('', '_blank');
-  if (!printWindow) {
+  for (const p of sorted) {
+    const blocks: Block[] = [[p.title, { size: 12, bold: true, spaceBefore: 10 }]];
+    if (p.section) blocks.push([p.section, { size: 9, bold: true, color: GRAY, spaceBefore: 1 }]);
+    if (p.description) blocks.push([p.description, { size: 9.5, color: DARK_GRAY, spaceBefore: 4 }]);
+    // O texto do prompt pode ser longo: só o cabeçalho precisa ficar junto.
+    const header = blocks.reduce((h, [text, style]) => h + pdf.measure(text, style), 0);
+    pdf.keepTogether(header + 40);
+    for (const [text, style] of blocks) pdf.text(text, style);
+
+    pdf.text(p.promptText, { size: 9.5, indent: 10, spaceBefore: 6 });
+    if (p.tags?.length) pdf.text(p.tags.map((t) => `#${t}`).join('  '), { size: 9, color: BLUE, spaceBefore: 4 });
+    pdf.rule({ spaceBefore: 8, spaceAfter: 0 });
+  }
+
+  return pdf;
+}
+
+/** Gera e baixa os prompts selecionados em PDF. */
+export function exportPromptsAsPdf(prompts: PromptItem[]): boolean {
+  try {
+    downloadPdf(buildPromptsPdf(prompts), 'prompts-hub-gsa', 'Prompts — Hub GSA');
+    return true;
+  } catch (err) {
+    console.error(err);
     return false;
   }
-  printWindow.document.write(html);
-  printWindow.document.close();
-  printWindow.focus();
-  setTimeout(() => printWindow.print(), 300);
-  return true;
 }

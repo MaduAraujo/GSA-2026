@@ -6,19 +6,21 @@ import { currentAgendaWeek } from './agendaWeeks';
 describe('AgendaPage', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('shows the heading, intro and all fifteen weeks in order', () => {
+  it('shows the heading, intro and all sixteen weeks in order', () => {
     render(<AgendaPage />);
     expect(screen.getByRole('heading', { name: 'O que vem por aí' })).toBeInTheDocument();
     expect(screen.getByText(/novos encontros, novos conteúdos e novos momentos/)).toBeInTheDocument();
 
     const items = screen.getAllByRole('listitem');
-    expect(items).toHaveLength(15);
+    expect(items).toHaveLength(16);
     expect(items[0]).toHaveTextContent('Semana 1');
     expect(items[0]).toHaveTextContent('24/08 a 30/08');
     expect(items[11]).toHaveTextContent('Semana 12');
     expect(items[11]).toHaveTextContent('09/11 a 15/11');
     expect(items[14]).toHaveTextContent('Semana 15');
     expect(items[14]).toHaveTextContent('30/11 a 06/12');
+    expect(items[15]).toHaveTextContent('Semana 16');
+    expect(items[15]).toHaveTextContent('07/12 a 13/12');
   });
 
   it('links the onboarding page in a new tab', () => {
@@ -32,10 +34,10 @@ describe('AgendaPage', () => {
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
   });
 
-  it('links all fifteen weeks to their Google Sites page in a new tab', () => {
+  it('links all sixteen weeks to their Google Sites page in a new tab', () => {
     render(<AgendaPage />);
     const links = screen.getAllByRole('link', { name: /^Semana/ });
-    expect(links).toHaveLength(15);
+    expect(links).toHaveLength(16);
     expect(links[0]).toHaveAttribute(
       'href',
       'https://sites.google.com/amplifica.me/embaixadoresestudantis/agenda/semana1',
@@ -73,7 +75,9 @@ describe('AgendaPage', () => {
     expect(currentAgendaWeek(new Date(2026, 10, 15, 23, 59))).toBe(12);
     expect(currentAgendaWeek(new Date(2026, 10, 16))).toBe(13);
     expect(currentAgendaWeek(new Date(2026, 11, 6, 23, 59))).toBe(15);
-    expect(currentAgendaWeek(new Date(2026, 11, 7))).toBeNull();
+    expect(currentAgendaWeek(new Date(2026, 11, 7))).toBe(16);
+    expect(currentAgendaWeek(new Date(2026, 11, 13, 23, 59))).toBe(16);
+    expect(currentAgendaWeek(new Date(2026, 11, 14))).toBeNull();
     expect(currentAgendaWeek(new Date(2026, 7, 23))).toBeNull();
   });
 });

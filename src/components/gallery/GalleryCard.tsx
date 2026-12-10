@@ -48,7 +48,7 @@ export function GalleryCard({ photo, actions, onOpen }: GalleryCardProps) {
         onFocus={startPreview}
         onBlur={stopPreview}
         aria-label={`Abrir ${label}`}
-        className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-danger"
+        className="block w-full text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-danger"
       >
         <div className={`relative overflow-hidden bg-gray-100 ${isLoaded || hasFailed ? '' : 'animate-pulse'}`}>
           {hasFailed ? (

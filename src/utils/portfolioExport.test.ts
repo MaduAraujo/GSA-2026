@@ -1,66 +1,51 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { exportPortfolioAsPdf } from './portfolioExport';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildPortfolioPdf, exportPortfolioAsPdf } from './portfolioExport';
 import { makeCertificate, makeProfile } from '../test/factories';
 
-describe('exportPortfolioAsPdf', () => {
-  let writtenHtml = '';
-  let fakeWindow: {
-    document: { write: (html: string) => void; close: () => void };
-    focus: () => void;
-    print: () => void;
-  };
+describe('buildPortfolioPdf', () => {
+  it('writes the profile and certificates as PDF text, escaping special characters', () => {
+    const pdf = buildPortfolioPdf(makeProfile({ name: 'Ana (GSA)' }), [
+      makeCertificate({ title: 'Gemini \\ Avançado' }),
+    ]).toString();
 
-  beforeEach(() => {
-    vi.useFakeTimers();
-    writtenHtml = '';
-    fakeWindow = {
-      document: {
-        write: (html: string) => {
-          writtenHtml = html;
-        },
-        close: vi.fn(),
-      },
-      focus: vi.fn(),
-      print: vi.fn(),
-    };
-    vi.stubGlobal(
-      'open',
-      vi.fn(() => fakeWindow as unknown as Window),
-    );
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllGlobals();
-  });
-
-  it('escapes HTML special characters coming from user-entered fields', () => {
-    exportPortfolioAsPdf(makeProfile({ name: '<script>alert(1)</script>', bio: 'A & B' }), [
-      makeCertificate({ title: '<img src=x onerror=alert(1)>' }),
-    ]);
-
-    expect(writtenHtml).not.toContain('<script>alert(1)</script>');
-    expect(writtenHtml).toContain('&lt;script&gt;');
-    expect(writtenHtml).toContain('A &amp; B');
-    expect(writtenHtml).toContain('&lt;img src=x onerror=alert(1)&gt;');
+    expect(pdf.startsWith('%PDF-1.4')).toBe(true);
+    expect(pdf.trimEnd().endsWith('%%EOF')).toBe(true);
+    expect(pdf).toContain('(Ana \\(GSA\\))');
+    expect(pdf).toContain('(Gemini \\\\ Avan\\347ado)');
   });
 
   it('shows a fallback message when there are no certificates', () => {
-    exportPortfolioAsPdf(makeProfile(), []);
-    expect(writtenHtml).toContain('Nenhum certificado cadastrado ainda.');
+    expect(buildPortfolioPdf(makeProfile(), []).toString()).toContain('(Nenhum certificado cadastrado ainda.)');
   });
 
-  it('triggers print after opening the window', () => {
-    exportPortfolioAsPdf(makeProfile(), [makeCertificate()]);
-    vi.advanceTimersByTime(300);
-    expect(fakeWindow.print).toHaveBeenCalledTimes(1);
+  it('adds pages when the content does not fit on one', () => {
+    const many = Array.from({ length: 40 }, (_, i) => makeCertificate({ id: `c${i}`, title: `Certificado ${i}` }));
+    expect(buildPortfolioPdf(makeProfile(), many).toString()).toMatch(/\/Count [2-9]/);
+  });
+});
+
+describe('exportPortfolioAsPdf', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('downloads a .pdf file without opening a popup', () => {
+    const open = vi.spyOn(window, 'open');
+    URL.createObjectURL = vi.fn(() => 'blob:pdf');
+    URL.revokeObjectURL = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      expect(this.download).toBe('portfolio-maria-eduarda.pdf');
+      expect(this.href).toBe('blob:pdf');
+    });
+
+    expect(exportPortfolioAsPdf(makeProfile({ name: 'Maria Eduarda' }), [makeCertificate()])).toBe(true);
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(open).not.toHaveBeenCalled();
   });
 
-  it('returns false when the popup is blocked', () => {
-    vi.stubGlobal(
-      'open',
-      vi.fn(() => null),
-    );
+  it('returns false when the file cannot be generated', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    URL.createObjectURL = vi.fn(() => {
+      throw new Error('fail');
+    });
     expect(exportPortfolioAsPdf(makeProfile(), [makeCertificate()])).toBe(false);
   });
 });

@@ -7,19 +7,16 @@ import {
   Loader2,
   Plus,
   PlusCircle,
-  Trash2,
   Upload,
   UserRound,
   Users,
 } from 'lucide-react';
 import { useNavigate } from 'react-router';
-import { useConfirm } from '../app/ConfirmProvider';
 import { useToast } from '../app/ToastProvider';
 import { useCollection, useCollectionMutation } from '../data/queries';
 import { TAB_PATHS } from '../routes';
 import { SupabaseStorageService as Storage } from '../services/supabaseStorage';
 import type { SessionSummary } from '../types';
-import { ActionMenu } from './ActionMenu';
 import { MAX_SUMMARY_SIZE_BYTES, PastSessionFormModal, SUMMARY_ACCEPT } from './acervo/PastSessionFormModal';
 import { mergePastSessions, type NewPastSessionInput, type PastSession } from './pastSessions';
 import { pastSessionType } from './sessions/sessionView';
@@ -125,7 +122,6 @@ interface PastSessionsListProps {
   onUpload: (sessionId: string, file: File) => Promise<void>;
   customSessions?: PastSession[];
   onCreate?: (input: NewPastSessionInput, summaryFile?: File) => Promise<void>;
-  onDelete?: (session: PastSession) => void;
   registeredRecords?: Map<string, string>;
   onRegister?: (pastSessionId: string) => void;
   onOpenRecord?: (recordId: string) => void;
@@ -169,7 +165,6 @@ export const PastSessionsList: React.FC<PastSessionsListProps> = ({
   onUpload,
   customSessions,
   onCreate,
-  onDelete,
   registeredRecords,
   onRegister,
   onOpenRecord,
@@ -210,27 +205,14 @@ export const PastSessionsList: React.FC<PastSessionsListProps> = ({
               <div className="min-w-0">
                 {session.series && <p className="mb-1 text-xs font-semibold text-primary">{session.series}</p>}
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{session.title}</h2>
-                {session.custom && (
-                  <span className="mt-1 inline-block rounded-full bg-gray-200 dark:bg-gray-700 px-2 py-0.5 text-2xs font-semibold text-gray-600 dark:text-gray-300">
-                    Adicionado por você
-                  </span>
-                )}
               </div>
 
-              <div className="flex shrink-0 items-start gap-1">
-                <SummaryAction
-                  session={session}
-                  summary={summaryBySession.get(session.id)}
-                  isLoading={isLoading}
-                  onUpload={onUpload}
-                />
-                {session.custom && onDelete && (
-                  <ActionMenu
-                    label={`Ações de ${session.title}`}
-                    items={[{ label: 'Excluir', icon: Trash2, onSelect: () => onDelete(session), tone: 'danger' }]}
-                  />
-                )}
-              </div>
+              <SummaryAction
+                session={session}
+                summary={summaryBySession.get(session.id)}
+                isLoading={isLoading}
+                onUpload={onUpload}
+              />
             </div>
 
             <dl className="mt-3 space-y-1.5 text-sm text-gray-600 dark:text-gray-400">
@@ -279,11 +261,9 @@ export const PastSessionsPage: React.FC = () => {
   const uploadSummary = useCollectionMutation(['sessionSummaries'], Storage.uploadSessionSummary);
   const customSessions = useCollection('userPastSessions');
   const createSession = useCollectionMutation(['userPastSessions', 'sessionSummaries'], Storage.createUserPastSession);
-  const deleteSession = useCollectionMutation(['userPastSessions', 'sessionSummaries'], Storage.deleteUserPastSession);
   const records = useCollection('sessions');
   const navigate = useNavigate();
   const toast = useToast();
-  const confirm = useConfirm();
   const allSessions = mergePastSessions(customSessions.data);
 
   const registeredRecords = new Map<string, string>();
@@ -301,16 +281,6 @@ export const PastSessionsPage: React.FC = () => {
       onCreate={async (input, file) => {
         await createSession(input, file);
         toast.show({ message: 'Encontro adicionado ao Acervo.', tone: 'success' });
-      }}
-      onDelete={async (session) => {
-        const confirmed = await confirm({
-          title: 'Excluir encontro do Acervo?',
-          description: `Você vai excluir "${session.title}" e o resumo anexado. Esta ação não pode ser desfeita.`,
-        });
-        if (!confirmed) return;
-        deleteSession(session.id).catch(() =>
-          toast.show({ message: 'Não foi possível excluir o encontro. Tente novamente.', tone: 'error' }),
-        );
       }}
       registeredRecords={registeredRecords}
       onRegister={

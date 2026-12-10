@@ -26,6 +26,38 @@ export interface NewPastSessionInput {
 export const isPastSessionRole = (value: unknown): value is PastSessionRole =>
   typeof value === 'string' && (PAST_SESSION_ROLES as readonly string[]).includes(value);
 
+const PROPER_WORDS = new Map(
+  [
+    'Google',
+    'Gemini',
+    'Googler',
+    'Creator',
+    'NotebookLM',
+    'Canvas',
+    'Live',
+    'Team',
+    'Leader',
+    'Leaders',
+    'IA',
+    'AI',
+    'GSA',
+  ].map((w) => [w.toLocaleLowerCase('pt-BR'), w]),
+);
+
+const isUpperWord = (word: string) =>
+  word === word.toLocaleUpperCase('pt-BR') && word !== word.toLocaleLowerCase('pt-BR');
+
+/** Converte textos (quase) todos em maiúsculas para o padrão do Acervo ("Primeira letra maiúscula"). */
+export const normalizeAllCaps = (text: string): string => {
+  const words = text.match(/\p{L}{2,}/gu) ?? [];
+  if (words.length === 0) return text;
+  const upperWords = words.filter(isUpperWord).length;
+  const mostlyUpper = words.length === 1 ? upperWords === 1 && words[0].length > 3 : upperWords / words.length >= 0.6;
+  if (!mostlyUpper) return text;
+  const lower = text.toLocaleLowerCase('pt-BR').replace(/\p{L}+/gu, (word) => PROPER_WORDS.get(word) ?? word);
+  return lower.replace(/\p{L}/u, (c) => c.toLocaleUpperCase('pt-BR'));
+};
+
 export const mergePastSessions = (custom: PastSession[] = []): PastSession[] => [...PAST_SESSIONS, ...custom];
 
 export const PAST_SESSIONS: PastSession[] = [

@@ -135,7 +135,7 @@ describe('PastSessionsList', () => {
     expect(items[13]).toHaveTextContent('Meu encontro');
     expect(items[13]).toHaveTextContent('05/12');
     expect(items[13]).toHaveTextContent('Creator:Fulana');
-    expect(items[13]).toHaveTextContent('Adicionado por você');
+    expect(items[13]).not.toHaveTextContent('Adicionado por você');
   });
 
   it('creates an encontro with its summary file', async () => {

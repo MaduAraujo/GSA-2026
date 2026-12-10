@@ -1,7 +1,7 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { PublicPortfolio } from '../shared/publicPortfolio';
-import { PublicPortfolioPage } from './PublicPortfolioPage';
+import { PUBLIC_PORTFOLIO_REFRESH_MS, PublicPortfolioPage } from './PublicPortfolioPage';
 import { renderWithProviders as render } from '../test/render';
 
 const { getPublicPortfolio } = vi.hoisted(() => ({ getPublicPortfolio: vi.fn() }));
@@ -36,6 +36,28 @@ describe('PublicPortfolioPage', () => {
     getPublicPortfolio.mockRejectedValue(new Error('network error'));
     render(<PublicPortfolioPage slug="broken" />);
     expect(await screen.findByText('Portfólio não encontrado')).toBeInTheDocument();
+  });
+
+  it('updates automatically while the page is open, without expiring', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      getPublicPortfolio.mockResolvedValue(portfolio({ certificates: [cert()] }));
+      render(<PublicPortfolioPage slug="ana-live" />);
+      expect(await screen.findByText('Google Cloud Fundamentals')).toBeInTheDocument();
+
+      getPublicPortfolio.mockResolvedValue(
+        portfolio({ certificates: [cert(), cert({ id: 'c2', title: 'Gemini Avançado' })] }),
+      );
+      await act(() => vi.advanceTimersByTimeAsync(PUBLIC_PORTFOLIO_REFRESH_MS));
+      expect(await screen.findByText('Gemini Avançado')).toBeInTheDocument();
+
+      getPublicPortfolio.mockRejectedValue(new Error('network blip'));
+      await act(() => vi.advanceTimersByTimeAsync(PUBLIC_PORTFOLIO_REFRESH_MS));
+      expect(screen.getByText('Gemini Avançado')).toBeInTheDocument();
+      expect(screen.queryByText('Portfólio não encontrado')).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('renders the identity and certificates, without bio or study hours', async () => {

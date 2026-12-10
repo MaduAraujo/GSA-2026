@@ -11,6 +11,7 @@ import { useToast } from '../app/ToastProvider';
 import { formatDateBR } from '../utils/date';
 import { SelectDropdown } from './SelectDropdown';
 import { GalleryCard } from './gallery/GalleryCard';
+import { GalleryCarousel } from './gallery/GalleryCarousel';
 import { GalleryUploadModal } from './gallery/GalleryUploadModal';
 import { GalleryViewerModal } from './gallery/GalleryViewerModal';
 import { downloadMedia, groupByMonth, photoDate } from './gallery/galleryMedia';
@@ -261,8 +262,8 @@ export const GalleryModule: React.FC<GalleryModuleProps> = ({ photos, onSavePhot
             <div className="space-y-6">
               {groups.map((group) => (
                 <section key={group.key} aria-label={group.label} className="space-y-3">
-                  <h3 className="flex items-center gap-2 text-sm font-bold text-gray-700">{group.label}</h3>
-                  <div className="columns-2 sm:columns-3 lg:columns-4 gap-4">
+                  <h3 className="flex h-8 items-center gap-2 pr-20 text-sm font-bold text-gray-700">{group.label}</h3>
+                  <GalleryCarousel label={group.label}>
                     {group.photos.map((photo) => (
                       <GalleryCard
                         key={photo.id}
@@ -275,7 +276,7 @@ export const GalleryModule: React.FC<GalleryModuleProps> = ({ photos, onSavePhot
                         ]}
                       />
                     ))}
-                  </div>
+                  </GalleryCarousel>
                 </section>
               ))}
             </div>

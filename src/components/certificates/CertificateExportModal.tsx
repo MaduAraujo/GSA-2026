@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { AmbassadorProfile, Certificate } from '../../types';
 import { formatDateBR } from '../../utils/date';
 import { exportPortfolioAsPdf } from '../../utils/portfolioExport';
-import { POPUP_BLOCKED_MESSAGE } from '../../utils/popup';
+import { PDF_EXPORT_FAILED_MESSAGE } from '../../utils/popup';
 import { useToast } from '../../app/ToastProvider';
 
 interface CertificateExportModalProps {
@@ -42,7 +42,7 @@ export function CertificateExportModal({
       certificates.filter((c) => selectedIds.has(c.id)),
     );
     if (!opened) {
-      toast.show({ message: POPUP_BLOCKED_MESSAGE, tone: 'error' });
+      toast.show({ message: PDF_EXPORT_FAILED_MESSAGE, tone: 'error' });
       return;
     }
     onClose();
