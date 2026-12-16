@@ -6,13 +6,13 @@ import { currentAgendaWeek } from './agendaWeeks';
 describe('AgendaPage', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('shows the heading, intro and all sixteen weeks in order', () => {
+  it('shows the heading, intro and all seventeen weeks in order', () => {
     render(<AgendaPage />);
     expect(screen.getByRole('heading', { name: 'O que vem por aí' })).toBeInTheDocument();
     expect(screen.getByText(/novos encontros, novos conteúdos e novos momentos/)).toBeInTheDocument();
 
     const items = screen.getAllByRole('listitem');
-    expect(items).toHaveLength(16);
+    expect(items).toHaveLength(17);
     expect(items[0]).toHaveTextContent('Semana 1');
     expect(items[0]).toHaveTextContent('24/08 a 30/08');
     expect(items[11]).toHaveTextContent('Semana 12');
@@ -21,6 +21,8 @@ describe('AgendaPage', () => {
     expect(items[14]).toHaveTextContent('30/11 a 06/12');
     expect(items[15]).toHaveTextContent('Semana 16');
     expect(items[15]).toHaveTextContent('07/12 a 13/12');
+    expect(items[16]).toHaveTextContent('Semana 17');
+    expect(items[16]).toHaveTextContent('14/12 a 20/12');
   });
 
   it('links the onboarding page in a new tab', () => {
@@ -34,10 +36,10 @@ describe('AgendaPage', () => {
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
   });
 
-  it('links all sixteen weeks to their Google Sites page in a new tab', () => {
+  it('links all seventeen weeks to their Google Sites page in a new tab', () => {
     render(<AgendaPage />);
     const links = screen.getAllByRole('link', { name: /^Semana/ });
-    expect(links).toHaveLength(16);
+    expect(links).toHaveLength(17);
     expect(links[0]).toHaveAttribute(
       'href',
       'https://sites.google.com/amplifica.me/embaixadoresestudantis/agenda/semana1',
@@ -55,6 +57,10 @@ describe('AgendaPage', () => {
     expect(links[14]).toHaveAttribute(
       'href',
       'https://sites.google.com/amplifica.me/embaixadoresestudantis/agenda/semana15',
+    );
+    expect(links[16]).toHaveAttribute(
+      'href',
+      'https://sites.google.com/amplifica.me/embaixadoresestudantis/agenda/semana17',
     );
   });
 
@@ -77,7 +83,9 @@ describe('AgendaPage', () => {
     expect(currentAgendaWeek(new Date(2026, 11, 6, 23, 59))).toBe(15);
     expect(currentAgendaWeek(new Date(2026, 11, 7))).toBe(16);
     expect(currentAgendaWeek(new Date(2026, 11, 13, 23, 59))).toBe(16);
-    expect(currentAgendaWeek(new Date(2026, 11, 14))).toBeNull();
+    expect(currentAgendaWeek(new Date(2026, 11, 14))).toBe(17);
+    expect(currentAgendaWeek(new Date(2026, 11, 20, 23, 59))).toBe(17);
+    expect(currentAgendaWeek(new Date(2026, 11, 21))).toBeNull();
     expect(currentAgendaWeek(new Date(2026, 7, 23))).toBeNull();
   });
 });
