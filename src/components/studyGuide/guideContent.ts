@@ -2,7 +2,6 @@ import type { EventDuration, HostedEvent } from '../../types';
 
 export const OFFICIAL_HASHTAG = '#EmbaixadoresEstudantisGoogle';
 export const GEMINI_TEST_URL = 'http://goo.gle/teste-Gemini';
-export const MEDIA_KIT_URL = 'https://sites.google.com/amplifica.me/embaixadoresestudantis/mediakit';
 export const BRAND_MANUAL_URL =
   'https://docs.google.com/presentation/d/e/2PACX-1vTX5jNk96XcLC3DI7ZmkoZ_EzlWQXdu8KcxkYzOOf1P_CwrNwMyAdfgJi8jMEyDkuR9VMbnDJOPTlln/pub?start=false&loop=false&delayms=3000&slide=id.g3f9ea5ee024_0_0';
 
@@ -18,17 +17,66 @@ export interface TemplateLink {
 export const TEMPLATES: TemplateLink[] = [
   {
     label: 'Modelo Grupo de Estudos Prompts | PARTS',
-    url: 'https://docs.google.com/presentation/d/1ZbxcnQuX8-BvealHUUHrZFelAoRhxumH6OU0dT_lelE/copy',
+    url: 'https://docs.google.com/presentation/d/1bHv5NEiOgqa2dBBq7jqPQPF4tbYkPMOMJweTlAaAhHQ/copy',
   },
   {
     label: 'Modelo Sessão Gemini Canvas',
-    url: 'https://docs.google.com/presentation/d/1-RGLu9yIZbh8bKe5_kwoxfuusnbI2al4akjMqkSm-Zw/copy',
+    url: 'https://docs.google.com/presentation/d/1QYwc8a7Kfu4l6vvzB-v77xTEuiI5kZO9FInDF_B2FhA/copy',
   },
   {
     label: 'Modelo de Panfleto',
-    url: 'https://docs.google.com/presentation/d/12bbD7YuQKrk9m_avYh-z1gPQr6ZJ93ykTbqwdknEy4M/copy',
+    url: 'https://docs.google.com/presentation/d/1w0Ce2pnNvY0yweqndqjKEPrQiOfvKQMScUQqXMDQX7k/copy',
   },
 ];
+
+const slidesCopyUrl = (id: string) => `https://docs.google.com/presentation/d/${id}/copy`;
+
+export const MEDIA_KIT: TemplateLink[] = [
+  { label: 'Stories', url: slidesCopyUrl('1RAUWyy0TMGq2cDwxHApXarh69LaOIqpRuZtnVvKwbLI') },
+  { label: 'Criativo para prompts', url: slidesCopyUrl('1m2mh7_bh8g0prcVP0UbJrDMWCYamLPwtNRUDZOhSLgs') },
+  { label: 'Capa de vídeo', url: slidesCopyUrl('1_Gn6BLzXmUOegwArLEqCghv_p3HMzutqbXci0Nwn-FQ') },
+  { label: 'Header do LinkedIn', url: slidesCopyUrl('12c4cGk2ivt8amYSaS4zb9RR98JLn7iYneXh2u3RUPUk') },
+  { label: 'Avatar (modelo 1)', url: slidesCopyUrl('1d5OszpSjERoEdqxavypmiTnXOcz--LbTIA216DQa6fA') },
+  { label: 'Avatar (modelo 2)', url: slidesCopyUrl('1qJFd_SVX179c-g1wmfKN9SNOedWqNCO3n-xn4nuqKpE') },
+];
+
+export interface MediaKitFile {
+  label: string;
+  src: string;
+  fileName: string;
+}
+
+export interface MediaKitFolder {
+  label: string;
+  files: MediaKitFile[];
+}
+
+export const MEDIA_KIT_FOLDERS: MediaKitFolder[] = [
+  {
+    label: 'Fundo do Google Meet',
+    files: [
+      {
+        label: 'Escuro',
+        src: '/media-kit/fundo-google-meet/escuro.png',
+        fileName: 'fundo-google-meet-embaixadores-escuro.png',
+      },
+      {
+        label: 'Claro',
+        src: '/media-kit/fundo-google-meet/claro.png',
+        fileName: 'fundo-google-meet-embaixadores-claro.png',
+      },
+    ],
+  },
+];
+
+export const MEDIA_KIT_DRIVE_FOLDERS: TemplateLink[] = [
+  { label: 'Figurinhas', url: 'https://drive.google.com/drive/folders/1mbQWfFzejpyG_ZreAMeTcYrp41tGNkOy' },
+];
+
+const mediaKitLink = (label: string) => {
+  const item = MEDIA_KIT.find((m) => m.label === label)!;
+  return { kind: 'link' as const, label: item.label, url: item.url };
+};
 
 export interface GuideStep {
   title: string;
@@ -100,9 +148,11 @@ export const CHECKLIST_ITEMS: ChecklistItem[] = [
     id: 'art',
     label: 'Criar a arte de divulgação com o Media Kit',
     actions: [
-      { kind: 'link', label: 'Media Kit', url: MEDIA_KIT_URL },
-      { kind: 'link', label: 'Manual da Marca', url: BRAND_MANUAL_URL },
+      mediaKitLink('Stories'),
+      mediaKitLink('Criativo para prompts'),
+      mediaKitLink('Capa de vídeo'),
       { kind: 'link', label: TEMPLATES[2]!.label, url: TEMPLATES[2]!.url },
+      { kind: 'link', label: 'Manual da Marca', url: BRAND_MANUAL_URL },
     ],
   },
   {

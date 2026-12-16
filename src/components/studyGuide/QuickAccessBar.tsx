@@ -1,7 +1,7 @@
-import { Check, Copy, ExternalLink, Hash, Link2, Palette } from 'lucide-react';
+import { Check, Copy, ExternalLink, Hash, Link2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
-import { GEMINI_TEST_URL, MEDIA_KIT_URL, OFFICIAL_HASHTAG } from './guideContent';
+import { GEMINI_TEST_URL, OFFICIAL_HASHTAG } from './guideContent';
 
 type PillVariant = 'light' | 'glass';
 
@@ -68,7 +68,7 @@ export function QuickAccessBar() {
       aria-label="Acesso rápido"
       className="rounded-full bg-white/30 dark:bg-gray-900/30 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-inset ring-gray-900/5 dark:ring-white/10 p-1"
     >
-      <div className="flex items-center gap-1 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex items-center gap-1 overflow-x-auto overscroll-x-contain scrollbar-none [&::-webkit-scrollbar]:hidden">
         <CopyButton
           variant="glass"
           compact
@@ -82,13 +82,6 @@ export function QuickAccessBar() {
           value={OFFICIAL_HASHTAG}
           label="Copiar hashtag"
           icon={<Hash className="w-3.5 h-3.5" />}
-        />
-        <LinkButton
-          variant="glass"
-          compact
-          href={MEDIA_KIT_URL}
-          label="Media Kit"
-          icon={<Palette className="w-3.5 h-3.5" />}
         />
       </div>
     </nav>

@@ -1,10 +1,23 @@
-import { BadgeCheck, FileDown, Presentation, ShieldAlert } from 'lucide-react';
-import { BRAND_MANUAL_URL, COMPLIANCE_RULES, EVENT_STEPS, TEMPLATES, VALIDATION_RULES } from './guideContent';
+import { BadgeCheck, Download, FileDown, Folder, FolderOpen, Palette, Presentation, ShieldAlert } from 'lucide-react';
+import { useState } from 'react';
+import {
+  BRAND_MANUAL_URL,
+  COMPLIANCE_RULES,
+  EVENT_STEPS,
+  MEDIA_KIT,
+  MEDIA_KIT_DRIVE_FOLDERS,
+  MEDIA_KIT_FOLDERS,
+  TEMPLATES,
+  VALIDATION_RULES,
+} from './guideContent';
 import { LinkButton } from './QuickAccessBar';
 
 const cardClass = 'bg-white rounded-2xl border border-gray-200 shadow-xs p-5 sm:p-6';
 
+const folderPanelId = (label: string) => `media-kit-folder-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
 export function GuideView() {
+  const [openFolder, setOpenFolder] = useState<string | null>(null);
   return (
     <div className="space-y-5">
       <section aria-labelledby="guide-steps-heading" className={cardClass}>
@@ -79,6 +92,83 @@ export function GuideView() {
           ))}
           <LinkButton href={BRAND_MANUAL_URL} label="Manual da Marca" />
         </div>
+      </section>
+
+      <section aria-labelledby="guide-media-kit-heading" className={`${cardClass} scroll-mt-24`}>
+        <h3 id="guide-media-kit-heading" className="text-base font-bold text-gray-900 flex items-center gap-2">
+          <Palette className="w-5 h-5 text-primary" />
+          Media Kit
+        </h3>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {MEDIA_KIT.map((item) => (
+            <LinkButton key={item.url} href={item.url} label={item.label} />
+          ))}
+          {MEDIA_KIT_FOLDERS.map((folder) => {
+            const isOpen = openFolder === folder.label;
+            return (
+              <button
+                key={folder.label}
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={folderPanelId(folder.label)}
+                onClick={() => setOpenFolder(isOpen ? null : folder.label)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border whitespace-nowrap transition-all active:scale-95 ${
+                  isOpen
+                    ? 'bg-primary/10 border-primary/30 text-primary'
+                    : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                {isOpen ? <FolderOpen className="w-3.5 h-3.5" /> : <Folder className="w-3.5 h-3.5" />}
+                {folder.label}
+                <span className="text-2xs font-bold px-1.5 rounded-full bg-gray-100 text-gray-500">
+                  {folder.files.length}
+                </span>
+              </button>
+            );
+          })}
+          {MEDIA_KIT_DRIVE_FOLDERS.map((folder) => (
+            <LinkButton
+              key={folder.url}
+              href={folder.url}
+              label={folder.label}
+              icon={<Folder className="w-3.5 h-3.5" />}
+            />
+          ))}
+        </div>
+        {MEDIA_KIT_FOLDERS.filter((folder) => folder.label === openFolder).map((folder) => (
+          <ul
+            key={folder.label}
+            id={folderPanelId(folder.label)}
+            aria-label={folder.label}
+            className="mt-4 grid gap-3 sm:grid-cols-2 p-3 rounded-2xl bg-surface-muted border border-gray-100"
+          >
+            {folder.files.map((file) => (
+              <li key={file.src} className="rounded-xl border border-gray-100 bg-white overflow-hidden">
+                <img
+                  src={file.src}
+                  alt={`Prévia: ${folder.label} (${file.label})`}
+                  width={1920}
+                  height={1080}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-video object-cover"
+                />
+                <div className="flex items-center justify-between gap-2 p-3">
+                  <p className="text-sm font-semibold text-gray-800 min-w-0 truncate">{file.label}</p>
+                  <a
+                    href={file.src}
+                    download={file.fileName}
+                    aria-label={`Baixar ${folder.label} (${file.label})`}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border bg-white border-gray-200 text-gray-700 hover:bg-gray-50 active:scale-95 transition-all shrink-0"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Baixar
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ))}
       </section>
     </div>
   );

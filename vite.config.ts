@@ -25,6 +25,7 @@ export default defineConfig({
       manifest: false,
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['media-kit/**'],
         sourcemap: false,
       },
       devOptions: { enabled: true, type: 'module' },

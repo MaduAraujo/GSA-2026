@@ -3,7 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeHostedEvent } from '../../test/factories';
 import type { HostedEvent } from '../../types';
-import { eventStatus, GEMINI_TEST_URL, OFFICIAL_HASHTAG } from './guideContent';
+import {
+  eventStatus,
+  GEMINI_TEST_URL,
+  MEDIA_KIT,
+  MEDIA_KIT_DRIVE_FOLDERS,
+  MEDIA_KIT_FOLDERS,
+  OFFICIAL_HASHTAG,
+} from './guideContent';
 import { StudyGuideModule } from './StudyGuideModule';
 import { renderModule as renderWithAppProviders } from '../../test/render';
 
@@ -82,7 +89,7 @@ describe('StudyGuideModule', () => {
 
     await user.click(within(bar).getByRole('button', { name: 'Copiar hashtag' }));
     expect(await navigator.clipboard.readText()).toBe(OFFICIAL_HASHTAG);
-    expect(within(bar).getByRole('link', { name: 'Media Kit' })).toHaveAttribute('target', '_blank');
+    expect(within(bar).queryByRole('button', { name: 'Media Kit' })).not.toBeInTheDocument();
     expect(within(bar).queryByRole('link', { name: 'Manual da Marca' })).not.toBeInTheDocument();
     expect(
       within(screen.getByRole('region', { name: 'Modelos oficiais' })).getByRole('link', { name: 'Manual da Marca' }),
@@ -90,6 +97,42 @@ describe('StudyGuideModule', () => {
       'href',
       expect.stringContaining('docs.google.com/presentation/d/e/2PACX-1vTX5jNk96XcLC3DI7ZmkoZ'),
     );
+  });
+
+  it('lists the media kit inside the hub, with downloadable files grouped in folders', async () => {
+    const user = userEvent.setup();
+    renderModule();
+    const kit = screen.getByRole('region', { name: 'Media Kit' });
+    for (const item of MEDIA_KIT) {
+      expect(within(kit).getByRole('link', { name: item.label })).toHaveAttribute(
+        'href',
+        expect.stringMatching(/^https:\/\/docs\.google\.com\/presentation\/d\/.+\/copy$/),
+      );
+    }
+
+    for (const folder of MEDIA_KIT_DRIVE_FOLDERS) {
+      const link = within(kit).getByRole('link', { name: folder.label });
+      expect(link).toHaveAttribute('href', expect.stringContaining('drive.google.com/drive/folders/'));
+      expect(link).toHaveAttribute('target', '_blank');
+    }
+
+    for (const folder of MEDIA_KIT_FOLDERS) {
+      const toggle = within(kit).getByRole('button', { name: new RegExp(folder.label) });
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(within(kit).queryByRole('list', { name: folder.label })).not.toBeInTheDocument();
+
+      await user.click(toggle);
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      const files = within(kit).getByRole('list', { name: folder.label });
+      for (const file of folder.files) {
+        const download = within(files).getByRole('link', { name: `Baixar ${folder.label} (${file.label})` });
+        expect(download).toHaveAttribute('href', file.src);
+        expect(download).toHaveAttribute('download', file.fileName);
+      }
+
+      await user.click(toggle);
+      expect(within(kit).queryByRole('list', { name: folder.label })).not.toBeInTheDocument();
+    }
   });
 
   it('plans a new event with theme, date, duration and format', async () => {
