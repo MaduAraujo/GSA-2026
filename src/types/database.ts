@@ -12,6 +12,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      api_ip_rate_limits: {
+        Row: {
+          key: string
+          request_count: number
+          window_start: string
+        }
+        Insert: {
+          key: string
+          request_count?: number
+          window_start?: string
+        }
+        Update: {
+          key?: string
+          request_count?: number
+          window_start?: string
+        }
+        Relationships: []
+      }
       api_rate_limits: {
         Row: {
           request_count: number
@@ -474,6 +492,7 @@ export type Database = {
         Row: {
           created_at: string
           description: string | null
+          doc_ids: string[] | null
           id: string
           is_favorite: boolean
           last_used: string | null
@@ -490,6 +509,7 @@ export type Database = {
         Insert: {
           created_at?: string
           description?: string | null
+          doc_ids?: string[] | null
           id?: string
           is_favorite?: boolean
           last_used?: string | null
@@ -506,6 +526,7 @@ export type Database = {
         Update: {
           created_at?: string
           description?: string | null
+          doc_ids?: string[] | null
           id?: string
           is_favorite?: boolean
           last_used?: string | null
@@ -826,6 +847,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_and_increment_ip_rate_limit: {
+        Args: {
+          p_key: string
+          p_max_requests: number
+          p_window_seconds: number
+        }
+        Returns: boolean
+      }
       check_and_increment_rate_limit: {
         Args: {
           p_max_requests: number

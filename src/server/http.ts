@@ -1,6 +1,12 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import type { z } from 'zod';
-import { adminClient, authClient } from './config.js';
+import { adminClient, authClient, isProduction } from './config.js';
+
+export function safeEqual(a: string, b: string): boolean {
+  const digest = (value: string) => createHash('sha256').update(value).digest();
+  return timingSafeEqual(digest(a), digest(b));
+}
 
 declare module 'express-serve-static-core' {
   interface Request {
@@ -53,6 +59,9 @@ const RATE_LIMIT_MAX_REQUESTS = 30;
 
 export async function rateLimit(req: Request, res: Response, next: NextFunction) {
   if (!adminClient || !req.userId) {
+    if (isProduction) {
+      return res.status(503).json({ error: 'Serviço temporariamente indisponível.' });
+    }
     return next();
   }
   const { data: allowed, error } = await adminClient.rpc('check_and_increment_rate_limit', {
@@ -62,7 +71,7 @@ export async function rateLimit(req: Request, res: Response, next: NextFunction)
   });
   if (error) {
     console.error('Erro ao checar rate limit:', error);
-    return next();
+    return res.status(503).json({ error: 'Serviço temporariamente indisponível. Tente novamente em instantes.' });
   }
   if (!allowed) {
     return res
@@ -82,28 +91,56 @@ function clientIp(req: Request): string {
 
 const MAX_TRACKED_IPS = 10_000;
 
+const IP_RATE_LIMIT_MESSAGE = 'Muitas requisições em pouco tempo. Aguarde um instante e tente novamente.';
+
 export function ipRateLimit({ windowMs, max }: { windowMs: number; max: number }) {
   const hits = new Map<string, { windowStart: number; count: number }>();
-  return (req: Request, res: Response, next: NextFunction) => {
+  const windowSeconds = Math.ceil(windowMs / 1000);
+
+  function checkInMemory(ip: string): { allowed: boolean; retryAfterSeconds: number } {
     const now = Date.now();
     if (hits.size > MAX_TRACKED_IPS) {
-      for (const [ip, entry] of hits) {
-        if (now - entry.windowStart >= windowMs) hits.delete(ip);
+      for (const [key, entry] of hits) {
+        if (now - entry.windowStart >= windowMs) hits.delete(key);
       }
       if (hits.size > MAX_TRACKED_IPS) hits.clear();
     }
-    const ip = clientIp(req);
     const entry = hits.get(ip);
     if (!entry || now - entry.windowStart >= windowMs) {
       hits.set(ip, { windowStart: now, count: 1 });
-      return next();
+      return { allowed: true, retryAfterSeconds: 0 };
     }
     entry.count += 1;
-    if (entry.count > max) {
-      res.set('Retry-After', String(Math.ceil((entry.windowStart + windowMs - now) / 1000)));
-      return res
-        .status(429)
-        .json({ error: 'Muitas requisições em pouco tempo. Aguarde um instante e tente novamente.' });
+    return {
+      allowed: entry.count <= max,
+      retryAfterSeconds: Math.ceil((entry.windowStart + windowMs - now) / 1000),
+    };
+  }
+
+  return async (req: Request, res: Response, next: NextFunction) => {
+    const ip = clientIp(req);
+    let result: { allowed: boolean; retryAfterSeconds: number } | null = null;
+
+    if (adminClient) {
+      const key = createHash('sha256').update(`${req.baseUrl}|${ip}`).digest('hex');
+      try {
+        const { data: allowed, error } = await adminClient.rpc('check_and_increment_ip_rate_limit', {
+          p_key: key,
+          p_window_seconds: windowSeconds,
+          p_max_requests: max,
+        });
+        if (error) throw error;
+        result = { allowed: allowed === true, retryAfterSeconds: windowSeconds };
+      } catch (error) {
+        console.error('Erro ao checar rate limit por IP:', error);
+      }
+    }
+
+    result ??= checkInMemory(ip);
+
+    if (!result.allowed) {
+      res.set('Retry-After', String(result.retryAfterSeconds));
+      return res.status(429).json({ error: IP_RATE_LIMIT_MESSAGE });
     }
     next();
   };

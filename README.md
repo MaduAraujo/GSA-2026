@@ -139,16 +139,16 @@ Antes do Hub, essas informações ficavam espalhadas entre planilhas, pastas no 
 
 <table>
 <tr>
+<td align="center" width="50%"><img src="README/anuario.png" alt="Anuário" width="440"><br><em>Anuário</em></td>
 <td align="center" width="50%"><img src="README/agenda.png" alt="Agenda" width="440"><br><em>Agenda</em></td>
+</tr>
+<tr>
 <td align="center" width="50%"><img src="README/acervo.png" alt="Acervo de Encontros" width="440"><br><em>Acervo de Encontros</em></td>
-</tr>
-<tr>
 <td align="center" width="50%"><img src="README/niveis.png" alt="Níveis" width="440"><br><em>Níveis</em></td>
-<td align="center" width="50%"><img src="README/diretrizes.png" alt="Diretrizes" width="440"><br><em>Diretrizes</em></td>
 </tr>
 <tr>
+<td align="center" width="50%"><img src="README/diretrizes.png" alt="Diretrizes" width="440"><br><em>Diretrizes</em></td>
 <td align="center" width="50%"><img src="README/suporte.png" alt="Suporte" width="440"><br><em>Suporte</em></td>
-<td></td>
 </tr>
 </table>
 
@@ -172,27 +172,28 @@ As abas ficam agrupadas na barra lateral (no celular, as principais ficam na bar
 
 **Produção**
 
-| Módulo          | Descrição                                                                                                                                |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Posts**       | Posts por plataforma e status (rascunho, agendado, publicado), com hashtags, sugestão de mídia e link da publicação                      |
-| **Prompts**     | Banco de prompts por categoria, com variáveis preenchíveis, aprimoramento e teste por IA, biblioteca de documentos de apoio e exportação |
-| **Galeria**     | Fotos e vídeos (até 50 MB) das atividades, com compressão em WebP no navegador                                                           |
-| **Referências** | Links úteis, com quem compartilhou e anotações                                                                                           |
+| Módulo          | Descrição                                                                                                                                                                                                            |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Posts**       | Posts por plataforma e status (rascunho, agendado, publicado), com hashtags, sugestão de mídia e link da publicação                                                                                                  |
+| **Prompts**     | Banco de prompts por categoria, com variáveis preenchíveis, aprimoramento e teste por IA, links e arquivos (PNG, JPG, PDF) anexados a cada prompt para usar no teste, biblioteca de documentos de apoio e exportação |
+| **Galeria**     | Fotos e vídeos (até 50 MB) das atividades, com compressão em WebP no navegador                                                                                                                                       |
+| **Referências** | Links úteis, com quem compartilhou e anotações                                                                                                                                                                       |
 
 **Programa**
 
-| Módulo               | Descrição                                                                                            |
-| -------------------- | ---------------------------------------------------------------------------------------------------- |
-| **Sessões**          | Registro das sessões conduzidas, separadas por tipo, com ferramentas usadas, materiais e mídia       |
-| **Desafios**         | Desafios do programa por tipo e status, com plataforma, link da publicação e fotos, vídeos e músicas |
-| **Prazos**           | Entregas do programa por semana, com pontos e aviso de atraso                                        |
-| **Grupo de Estudos** | Eventos organizados pelo(a) embaixador(a)                                                            |
-| **Evento**           | Encontros presenciais com data, horário, local e estado, com contagem regressiva e lembretes push    |
+| Módulo               | Descrição                                                                                                                                                             |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sessões**          | Registro das sessões conduzidas, separadas por tipo (Conversa, Masterclass, Sessão e Encontro), com duração em horas e minutos, ferramentas usadas, materiais e mídia |
+| **Desafios**         | Desafios do programa por tipo e status, com plataforma, link da publicação e fotos, vídeos e músicas                                                                  |
+| **Prazos**           | Entregas do programa por semana, com pontos e aviso de atraso                                                                                                         |
+| **Grupo de Estudos** | Eventos organizados pelo(a) embaixador(a)                                                                                                                             |
+| **Evento**           | Encontros presenciais com data, horário, local e estado, com contagem regressiva e lembretes push                                                                     |
 
 **Informações**
 
 | Página                  | Descrição                                                                              |
 | ----------------------- | -------------------------------------------------------------------------------------- |
+| **Anuário**             | Upload do anuário em PDF (até 50 MB), exibido na própria página depois do envio        |
 | **Agenda**              | Calendário do programa                                                                 |
 | **Acervo de Encontros** | Encontros anteriores, cada um com resumo; dá para adicionar os seus próprios encontros |
 | **Níveis**              | Níveis do programa, o nível atual e o próximo marco                                    |

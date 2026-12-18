@@ -51,7 +51,8 @@ describe('InPersonEventPage', () => {
     expect(await screen.findByRole('heading', { name: 'Meetup de IA' })).toBeInTheDocument();
     const card = screen.getByRole('heading', { name: 'Meetup de IA' }).closest('li')!;
     expect(card).toHaveTextContent('Auditório B');
-    expect(card).toHaveTextContent('Quinta, 03/12 · 19:00');
+    expect(card).toHaveTextContent('Quinta, 03/12');
+    expect(card).toHaveTextContent('19:00');
     expect(card).toHaveTextContent('Faltam 2 dias');
   });
 

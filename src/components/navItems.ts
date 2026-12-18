@@ -1,5 +1,6 @@
 import {
   Award,
+  BookMarked,
   BookOpen,
   BarChart3,
   CalendarClock,
@@ -52,6 +53,7 @@ export const BOTTOM_NAV_TABS: AppTab[] = ['certificates', 'posts', 'challenges',
 export const PAGE_GROUP_LABEL = 'Informações';
 
 export const PAGE_ITEMS: Array<{ id: AppPage; label: string; icon: typeof Award }> = [
+  { id: 'yearbook', label: 'Anuário', icon: BookMarked },
   { id: 'agenda', label: 'Agenda', icon: CalendarDays },
   { id: 'pastSessions', label: 'Acervo de Encontros', icon: History },
   { id: 'guidelines', label: 'Diretrizes', icon: ScrollText },

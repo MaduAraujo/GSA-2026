@@ -30,6 +30,15 @@ describe('Sidebar', () => {
     expect(screen.getByRole('link', { name: 'Suporte' })).not.toHaveAttribute('aria-current');
   });
 
+  it('lists Anuário right above Agenda and links it to the yearbook page', () => {
+    renderWithProviders(<Sidebar activeTab={null} activePage="yearbook" />);
+    const link = screen.getByRole('link', { name: 'Anuário' });
+    expect(link).toHaveAttribute('href', '/anuario');
+    expect(link).toHaveAttribute('aria-current', 'page');
+    const agenda = screen.getByRole('link', { name: 'Agenda' });
+    expect(link.compareDocumentPosition(agenda) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('links Agenda to the agenda page', () => {
     renderWithProviders(<Sidebar activeTab={null} activePage="agenda" />);
     const link = screen.getByRole('link', { name: 'Agenda' });

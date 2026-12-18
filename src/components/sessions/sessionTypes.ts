@@ -6,6 +6,7 @@ export interface SessionTypeLabels {
   newLabel: string;
   editLabel: string;
   noun: string;
+  article: 'a' | 'o';
   plural: string;
 }
 
@@ -16,6 +17,7 @@ export const SESSION_TYPES: SessionTypeLabels[] = [
     newLabel: 'Nova Conversa',
     editLabel: 'Editar Conversa',
     noun: 'conversa',
+    article: 'a',
     plural: 'conversas',
   },
   {
@@ -24,6 +26,7 @@ export const SESSION_TYPES: SessionTypeLabels[] = [
     newLabel: 'Nova Masterclass',
     editLabel: 'Editar Masterclass',
     noun: 'masterclass',
+    article: 'a',
     plural: 'masterclasses',
   },
   {
@@ -32,7 +35,17 @@ export const SESSION_TYPES: SessionTypeLabels[] = [
     newLabel: 'Nova Sessão',
     editLabel: 'Editar Sessão',
     noun: 'sessão',
+    article: 'a',
     plural: 'sessões',
+  },
+  {
+    type: 'Encontro',
+    tab: 'Encontros',
+    newLabel: 'Novo Encontro',
+    editLabel: 'Editar Encontro',
+    noun: 'encontro',
+    article: 'o',
+    plural: 'encontros',
   },
 ];
 

@@ -4,11 +4,9 @@ import { adminClient } from '../config.js';
 import { HttpError, ipRateLimit } from '../http.js';
 
 const USER_FILES_BUCKET = 'user-files';
-/** Validade da URL assinada gerada a cada acesso ao badge — o link público em si nunca expira. */
 const BADGE_SIGNED_URL_TTL_SECONDS = 5 * 60;
 const BADGE_ID_PATTERN = /^[0-9a-f-]{1,64}$/i;
 
-/** Endereço estável do badge: cada acesso gera uma URL assinada nova, então nunca expira. */
 export const publicBadgePath = (slug: string, badgeId: string) =>
   `/api/portfolio/${encodeURIComponent(slug)}/badges/${encodeURIComponent(badgeId)}`;
 

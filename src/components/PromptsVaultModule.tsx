@@ -406,7 +406,15 @@ export function PromptsVaultModule({
         </div>
       )}
 
-      {form.isOpen && <PromptFormModal form={form} sections={sections} onSavePrompt={onSavePrompt} />}
+      {form.isOpen && (
+        <PromptFormModal
+          form={form}
+          sections={sections}
+          promptDocs={promptDocs}
+          onSavePrompt={onSavePrompt}
+          onSavePromptDoc={onSavePromptDoc}
+        />
+      )}
 
       {fillingPrompt && (
         <PromptCopyModal

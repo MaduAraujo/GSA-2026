@@ -13,8 +13,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import type { HostedEvent } from '../../types';
-import { formatDateBR } from '../../utils/date';
 import { NumberStepper } from '../NumberStepper';
+import { EventDateTile } from '../ui/EventDateTile';
 import {
   CHECKLIST_ITEMS,
   checklistProgress,
@@ -63,42 +63,61 @@ export function EventCard({ event, today, onSave, onEdit, onDelete }: EventCardP
     VALIDATION_QUESTIONS.filter((q) => current.validationDone.includes(q.id)).length +
     (hasEnoughParticipants(current) ? 1 : 0);
   const contentId = `event-${current.id}-details`;
+  const isPast = current.date < today;
+  const isToday = current.date === today;
 
   return (
     <article
       aria-label={current.title}
-      className="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden"
+      className={`flex flex-col overflow-hidden rounded-2xl border transition-all duration-200 ${
+        isPast
+          ? 'border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/60'
+          : 'border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:border-primary/40 hover:shadow-md'
+      } ${isOpen ? '' : 'hover:-translate-y-0.5'}`}
     >
-      <div className="flex items-start gap-3 p-5">
-        <button
-          type="button"
-          onClick={() => setIsOpen((v) => !v)}
-          aria-expanded={isOpen}
-          aria-controls={contentId}
-          className="min-w-0 flex-1 text-left"
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <h4 title={current.title} className="flex-1 sm:flex-initial min-w-0 truncate font-bold text-gray-900">
-              {current.title}
-            </h4>
-            <span className={`shrink-0 text-2xs font-semibold px-2 py-0.5 rounded-full ${status.className}`}>
-              {status.label}
-            </span>
-          </div>
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-            <span>{formatDateBR(current.date)}</span>
-            <span className="inline-flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" />
-              {current.durationMinutes} min
-            </span>
-            {current.format && <span>{current.format}</span>}
+      <button
+        type="button"
+        onClick={() => setIsOpen((v) => !v)}
+        aria-expanded={isOpen}
+        aria-controls={contentId}
+        className="flex w-full gap-4 p-4 text-left"
+      >
+        <EventDateTile date={current.date} tone={isToday ? 'today' : isPast ? 'past' : 'upcoming'} />
+
+        <div className="min-w-0 flex-1">
+          <span className={`inline-flex rounded-full px-2 py-0.5 text-2xs font-bold ${status.className}`}>
+            {status.label}
+          </span>
+          <h4
+            title={current.title}
+            className={`mt-1.5 font-semibold leading-snug wrap-break-word ${
+              isPast ? 'text-gray-600 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100'
+            }`}
+          >
+            {current.title}
+          </h4>
+          <ul className="mt-2 space-y-1.5 text-sm text-gray-600 dark:text-gray-400">
+            <li className="flex items-center gap-2">
+              <Clock aria-hidden="true" className="h-4 w-4 shrink-0 text-gray-400" />
+              <span className="tabular-nums">{current.durationMinutes} min</span>
+              {current.format && (
+                <>
+                  <span aria-hidden="true" className="text-gray-300">
+                    ·
+                  </span>
+                  <span>{current.format}</span>
+                </>
+              )}
+            </li>
             {current.location && (
-              <span className="inline-flex items-center gap-1 min-w-0">
-                <MapPin className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{current.location}</span>
-              </span>
+              <li className="flex items-start gap-2">
+                <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" />
+                <span title={current.location} className="line-clamp-2 wrap-break-word">
+                  {current.location}
+                </span>
+              </li>
             )}
-          </p>
+          </ul>
           <div className="mt-3 flex items-center gap-2">
             <div
               role="progressbar"
@@ -106,28 +125,35 @@ export function EventCard({ event, today, onSave, onEdit, onDelete }: EventCardP
               aria-valuenow={percent}
               aria-valuemin={0}
               aria-valuemax={100}
-              className="h-1.5 flex-1 rounded-full bg-gray-100 overflow-hidden"
+              className="h-1.5 flex-1 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden"
             >
               <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${percent}%` }} />
             </div>
-            <span className="text-2xs font-semibold text-gray-500 shrink-0">
+            <span className="text-2xs font-semibold text-gray-500 shrink-0 tabular-nums">
               {done}/{total}
             </span>
-            {isOpen ? (
-              <ChevronUp className="w-4 h-4 text-gray-400 shrink-0" />
-            ) : (
-              <ChevronDown className="w-4 h-4 text-gray-400 shrink-0" />
-            )}
           </div>
-        </button>
+        </div>
+      </button>
 
-        <div className="flex items-center gap-1 shrink-0">
+      <div className="flex items-center gap-1.5 border-t border-gray-100 dark:border-gray-800 px-4 py-2">
+        <button
+          type="button"
+          onClick={() => setIsOpen((v) => !v)}
+          aria-hidden="true"
+          tabIndex={-1}
+          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+        >
+          {isOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          {isOpen ? 'Ocultar checklist' : 'Ver checklist'}
+        </button>
+        <div className="ml-auto flex items-center gap-1">
           <button
             type="button"
             onClick={() => onEdit(current)}
             aria-label="Editar evento"
             title="Editar"
-            className="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+            className="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800"
           >
             <Pencil className="w-4 h-4" />
           </button>

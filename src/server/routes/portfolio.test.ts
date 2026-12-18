@@ -17,13 +17,21 @@ function chain(result: Result) {
 
 function mockAdmin(tables: Record<string, Result>, createSignedUrl = vi.fn()) {
   const chains: Record<string, ReturnType<typeof chain>> = {};
+  const ipHits = new Map<string, number>();
+  const rpc = vi.fn(async (fn: string, args: { p_key: string; p_max_requests: number }) => {
+    if (fn !== 'check_and_increment_ip_rate_limit') return { data: null, error: new Error(`unexpected rpc ${fn}`) };
+    const count = (ipHits.get(args.p_key) ?? 0) + 1;
+    ipHits.set(args.p_key, count);
+    return { data: count <= args.p_max_requests, error: null };
+  });
   vi.doMock('@supabase/supabase-js', () => ({
     createClient: () => ({
       from: (table: string) => (chains[table] = chain(tables[table] ?? { data: null, error: null })),
       storage: { from: () => ({ createSignedUrl }) },
+      rpc,
     }),
   }));
-  return { chains, createSignedUrl };
+  return { chains, createSignedUrl, rpc };
 }
 
 async function loadApp() {
@@ -165,5 +173,28 @@ describe('GET /api/portfolio/:slug', () => {
 
     const otherIp = await request(app).get('/api/portfolio/ana-1234').set('x-real-ip', '203.0.113.8');
     expect(otherIp.status).toBe(404);
+  });
+
+  it('uses the shared database counter and never sends the raw IP', async () => {
+    const { rpc } = mockAdmin({ profiles: { data: null, error: null } });
+    const app = await loadApp();
+    await request(app).get('/api/portfolio/ana-1234').set('x-real-ip', '203.0.113.7');
+    expect(rpc).toHaveBeenCalledWith(
+      'check_and_increment_ip_rate_limit',
+      expect.objectContaining({ p_window_seconds: 60, p_max_requests: 60 }),
+    );
+    const key = (rpc.mock.calls[0]?.[1] as { p_key: string }).p_key;
+    expect(key).toMatch(/^[0-9a-f]{64}$/);
+    expect(key).not.toContain('203.0.113.7');
+  });
+
+  it('falls back to the in-memory limiter when the database counter fails', async () => {
+    const { rpc } = mockAdmin({ profiles: { data: null, error: null } });
+    rpc.mockResolvedValue({ data: null, error: new Error('db down') });
+    const app = await loadApp();
+    for (let i = 0; i < 60; i++) {
+      expect((await request(app).get('/api/portfolio/ana-1234').set('x-real-ip', '203.0.113.9')).status).toBe(404);
+    }
+    expect((await request(app).get('/api/portfolio/ana-1234').set('x-real-ip', '203.0.113.9')).status).toBe(429);
   });
 });

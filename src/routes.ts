@@ -39,15 +39,17 @@ export const ROUTES = {
   terms: '/termos',
   portfolio: '/p/:slug',
   support: '/suporte',
+  yearbook: '/anuario',
   agenda: '/agenda',
   pastSessions: '/acervo',
   levels: '/niveis',
   guidelines: '/diretrizes',
 } as const;
 
-export type AppPage = 'agenda' | 'pastSessions' | 'levels' | 'guidelines' | 'support';
+export type AppPage = 'yearbook' | 'agenda' | 'pastSessions' | 'levels' | 'guidelines' | 'support';
 
 export const PAGE_PATHS: Record<AppPage, string> = {
+  yearbook: ROUTES.yearbook,
   agenda: ROUTES.agenda,
   pastSessions: ROUTES.pastSessions,
   levels: ROUTES.levels,

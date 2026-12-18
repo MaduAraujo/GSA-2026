@@ -35,7 +35,7 @@ describe('server/app', () => {
     resetEnv();
   });
 
-  it('GET /api/health reports whether the Groq key is configured', async () => {
+  it('GET /api/health does not disclose which secrets are configured', async () => {
     process.env.GROQ_API_KEY = '';
     process.env.VITE_SUPABASE_URL = '';
     process.env.VITE_SUPABASE_ANON_KEY = '';
@@ -45,7 +45,7 @@ describe('server/app', () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('ok');
-    expect(res.body.hasApiKey).toBe(false);
+    expect(res.body).not.toHaveProperty('hasApiKey');
   });
 
   it('GET /api/push/vapid-public-key returns null when VAPID keys are not configured', async () => {
@@ -332,7 +332,7 @@ ${JSON.stringify(analyzed)}`,
     vi.doUnmock('@supabase/supabase-js');
   });
 
-  it('fails open (allows the request) when the rate limit RPC itself errors', async () => {
+  it('fails closed (503, Groq not called) when the rate limit RPC itself errors', async () => {
     process.env.VITE_SUPABASE_URL = 'https://example.supabase.co';
     process.env.VITE_SUPABASE_ANON_KEY = 'anon-key';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-role-key';
@@ -347,7 +347,8 @@ ${JSON.stringify(analyzed)}`,
       .set('Authorization', 'Bearer good-token')
       .send({ prompt: 'oi' });
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(503);
+    expect(groqCreateMock).not.toHaveBeenCalled();
     vi.doUnmock('@supabase/supabase-js');
   });
 

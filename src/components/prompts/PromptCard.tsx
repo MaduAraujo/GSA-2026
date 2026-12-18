@@ -46,6 +46,7 @@ export function PromptCard({
   onDuplicate,
 }: PromptCardProps) {
   const variables = getPromptVariables(prompt);
+  const docCount = (prompt.sharedDocs?.length ?? 0) + (prompt.docIds?.length ?? 0);
   const section = prompt.section.trim();
   const usage = usageLabel(prompt);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -126,10 +127,10 @@ export function PromptCard({
             </span>
           ))}
 
-          {prompt.sharedDocs && prompt.sharedDocs.length > 0 && (
+          {docCount > 0 && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-2xs font-semibold bg-success/10 text-success-800">
               <Link2 className="w-3 h-3" />
-              {prompt.sharedDocs.length} doc{prompt.sharedDocs.length > 1 ? 's' : ''}
+              {docCount} doc{docCount > 1 ? 's' : ''}
             </span>
           )}
         </div>

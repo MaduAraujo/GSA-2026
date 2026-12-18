@@ -90,6 +90,10 @@ export function PromptTesterModal({ prompt, promptDocs = [], onClose, onSaveProm
   const finalPrompt = fillPromptVariables(prompt.promptText, variableValues);
   const emptyVariables = variables.filter((v) => !variableValues[v]?.trim());
   const sectionLabel = prompt.section.trim();
+  const promptFiles = (prompt.docIds ?? [])
+    .map((id) => promptDocs.find((d) => d.id === id))
+    .filter((d): d is PromptDoc => !!d);
+  const libraryDocs = promptDocs.filter((d) => !promptFiles.includes(d));
 
   const prepareAttachment = async (rawDataUrl: string, name: string, mimeType: string): Promise<boolean> => {
     const dataUrl = mimeType.startsWith('image/') ? await downscaleImageForAi(rawDataUrl) : rawDataUrl;
@@ -287,6 +291,36 @@ export function PromptTesterModal({ prompt, promptDocs = [], onClose, onSaveProm
             </div>
           ) : (
             <div className="space-y-2">
+              {promptFiles.length > 0 && (
+                <div>
+                  <p className="text-2xs font-semibold text-gray-600 mb-1.5">Arquivos deste prompt</p>
+                  <ul aria-label="Arquivos deste prompt" className="space-y-1.5">
+                    {promptFiles.map((doc) => (
+                      <li key={doc.id}>
+                        <button
+                          type="button"
+                          onClick={() => void attachFromLibrary(doc)}
+                          disabled={!doc.fileData || loadingDocId !== null}
+                          className="w-full flex items-center gap-2.5 p-2.5 rounded-xl border border-primary/30 bg-primary/5 text-left hover:border-primary disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                          {doc.fileType.startsWith('image/') && doc.fileData ? (
+                            <img src={doc.fileData} alt="" className="w-6 h-6 rounded object-cover shrink-0" />
+                          ) : (
+                            <FileText className="w-4 h-4 text-danger shrink-0" />
+                          )}
+                          <span className="flex-1 min-w-0 text-xs font-semibold text-gray-800 truncate">
+                            {doc.name}
+                          </span>
+                          <span className="shrink-0 text-2xs font-semibold text-primary">
+                            {loadingDocId === doc.id ? 'Carregando...' : 'Usar no teste'}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
@@ -306,7 +340,7 @@ export function PromptTesterModal({ prompt, promptDocs = [], onClose, onSaveProm
                 </span>
               </button>
 
-              {promptDocs.length > 0 && (
+              {libraryDocs.length > 0 && (
                 <div>
                   <button
                     type="button"
@@ -315,11 +349,11 @@ export function PromptTesterModal({ prompt, promptDocs = [], onClose, onSaveProm
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
                   >
                     <Library className="w-3.5 h-3.5" />
-                    <span>Anexar da biblioteca ({promptDocs.length})</span>
+                    <span>Anexar da biblioteca ({libraryDocs.length})</span>
                   </button>
                   {isLibraryOpen && (
                     <ul aria-label="Documentos da biblioteca" className="mt-2 space-y-1.5">
-                      {promptDocs.map((doc) => {
+                      {libraryDocs.map((doc) => {
                         const tooBig = (doc.fileSize ?? 0) > MAX_TEST_FILE_SIZE_BYTES;
                         return (
                           <li key={doc.id}>

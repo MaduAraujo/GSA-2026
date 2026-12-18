@@ -32,6 +32,7 @@ export interface PromptItem {
   tags: string[];
   variables?: string[];
   sharedDocs?: string[];
+  docIds?: string[];
   recommendedModel: 'gemini-3.7-flash' | 'gemini-3.1-pro-preview' | 'gemini-3.1-flash-lite';
   isFavorite?: boolean;
   usageCount: number;
@@ -143,7 +144,7 @@ export interface SessionFile {
   fileSize?: number;
 }
 
-export type SessionType = 'Conversa' | 'Masterclass' | 'Sessão';
+export type SessionType = 'Conversa' | 'Masterclass' | 'Sessão' | 'Encontro';
 
 export interface AmbassadorSession {
   id: string;

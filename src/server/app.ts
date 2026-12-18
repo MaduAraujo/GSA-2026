@@ -27,7 +27,6 @@ app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    hasApiKey: !!process.env.GROQ_API_KEY,
     timestamp: new Date().toISOString(),
   });
 });

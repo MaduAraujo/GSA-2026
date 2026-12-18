@@ -9,6 +9,7 @@ import * as prompts from './storage/prompts';
 import * as push from './storage/push';
 import * as sessionSummaries from './storage/sessionSummaries';
 import * as userPastSessions from './storage/userPastSessions';
+import * as yearbook from './storage/yearbook';
 
 export const SupabaseStorageService = {
   ...profile,
@@ -22,6 +23,7 @@ export const SupabaseStorageService = {
   ...userPastSessions,
   ...earnedBadges,
   ...eventAttendance,
+  ...yearbook,
   exportAllData: async () => (await import('./storage/backup')).exportAllData(),
   importAllData: async (json: string) => (await import('./storage/backup')).importAllData(json),
 };

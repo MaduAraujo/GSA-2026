@@ -146,7 +146,7 @@ describe('PastSessionsList', () => {
     await user.click(screen.getByRole('button', { name: 'Novo encontro' }));
     const dialog = screen.getByRole('dialog');
     expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
-    await user.type(screen.getByLabelText('Série (opcional)'), 'Sessão 07');
+    expect(screen.queryByLabelText('Série (opcional)')).not.toBeInTheDocument();
     await user.type(screen.getByLabelText('Título *'), 'Novo tema');
     await user.type(screen.getByLabelText('Nomes da pessoa 1'), 'Ana, Bia');
     const file = new File(['x'], 'resumo.pdf', { type: 'application/pdf' });

@@ -1,21 +1,40 @@
 import confetti from 'canvas-confetti';
 import { buttonClasses } from '../ui/buttonClasses';
 import { Modal, ModalHeader } from '../ui/Modal';
-import { ChevronDown, Link2, Pencil, Plus, Sparkles, X } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { ChevronDown, FileText, Link2, Pencil, Plus, Sparkles, Upload, X } from 'lucide-react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react';
 import { useToast } from '../../app/ToastProvider';
 import { useDismiss } from '../../hooks/useDismiss';
 import { MAX_PROMPT_CHARS } from '../../shared/aiSchemas';
-import type { PromptItem } from '../../types';
+import { SupabaseStorageService } from '../../services/supabaseStorage';
+import type { PromptDoc, PromptItem } from '../../types';
+import { errorMessage } from '../../utils/errors';
 import { SelectDropdown } from '../SelectDropdown';
 import { getPromptVariables } from './fillPromptVariables';
 import type { PromptFormState } from './usePromptForm';
+import {
+  ACCEPTED_PROMPT_FILE_INPUT,
+  ACCEPTED_PROMPT_FILE_TYPES,
+  formatFileSize,
+  formatMegabytes,
+  MAX_TEST_FILE_SIZE_BYTES,
+} from './promptFiles';
 import { BRAND } from '../../theme/colors';
 
 interface PromptFormModalProps {
   form: PromptFormState;
   sections: string[];
+  promptDocs: PromptDoc[];
   onSavePrompt: (prompt: PromptItem) => Promise<void>;
+  onSavePromptDoc: (doc: PromptDoc) => Promise<void>;
 }
 
 function submitOnEnter(action: () => void) {
@@ -40,7 +59,7 @@ function withEntry(list: string[] | undefined, entry: string): string[] {
   return entry && !current.includes(entry) ? [...current, entry] : current;
 }
 
-export function PromptFormModal({ form, sections, onSavePrompt }: PromptFormModalProps) {
+export function PromptFormModal({ form, sections, promptDocs, onSavePrompt, onSavePromptDoc }: PromptFormModalProps) {
   const { formData, setFormData, isEditMode, tagInput, setTagInput, varInput, setVarInput, docInput, setDocInput } =
     form;
   const toast = useToast();
@@ -50,6 +69,10 @@ export function PromptFormModal({ form, sections, onSavePrompt }: PromptFormModa
   const [isSaving, setIsSaving] = useState(false);
   const [isConfirmingDiscard, setIsConfirmingDiscard] = useState(false);
   const [showDraftNotice, setShowDraftNotice] = useState(!isEditMode && form.hasCreateDraft);
+  const [uploadingCount, setUploadingCount] = useState(0);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
 
@@ -93,6 +116,72 @@ export function PromptFormModal({ form, sections, onSavePrompt }: PromptFormModa
     setDocInput('');
   };
 
+  const attachedDocIds = formData.docIds ?? [];
+  const attachedDocs = attachedDocIds
+    .map((id) => promptDocs.find((d) => d.id === id))
+    .filter((d): d is PromptDoc => !!d);
+
+  const uploadFiles = async (files: File[]) => {
+    setUploadError(null);
+    const errors: string[] = [];
+    const valid = files.filter((file) => {
+      if (!ACCEPTED_PROMPT_FILE_TYPES.includes(file.type)) {
+        errors.push(`"${file.name}": formato não suportado. Envie PNG, JPG, PDF, DOCX ou XLSX.`);
+        return false;
+      }
+      if (file.size > MAX_TEST_FILE_SIZE_BYTES) {
+        errors.push(`"${file.name}" tem ${formatMegabytes(file.size)}MB. O limite para teste é 4MB.`);
+        return false;
+      }
+      return true;
+    });
+
+    setUploadingCount((n) => n + valid.length);
+    const uploadedIds: string[] = [];
+    await Promise.all(
+      valid.map(async (file) => {
+        try {
+          const docId = crypto.randomUUID();
+          const filePath = await SupabaseStorageService.uploadPromptDocFile(file, docId);
+          await onSavePromptDoc({
+            id: docId,
+            name: file.name,
+            filePath,
+            fileType: file.type,
+            fileSize: file.size,
+            createdAt: new Date().toISOString(),
+          });
+          uploadedIds.push(docId);
+        } catch (err) {
+          errors.push(`"${file.name}": ${errorMessage(err, 'não foi possível enviar o arquivo.')}`);
+        } finally {
+          setUploadingCount((n) => n - 1);
+        }
+      }),
+    );
+
+    if (uploadedIds.length > 0) {
+      setFormData((prev) => ({ ...prev, docIds: [...(prev.docIds ?? []), ...uploadedIds] }));
+    }
+    if (errors.length > 0) setUploadError(errors.join(' '));
+  };
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    if (files.length > 0) void uploadFiles(files);
+  };
+
+  const handleFileDrop = (e: DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const files = Array.from(e.dataTransfer.files ?? []);
+    if (files.length > 0) void uploadFiles(files);
+  };
+
+  const removeAttachedDoc = (id: string) =>
+    setFormData({ ...formData, docIds: attachedDocIds.filter((d) => d !== id) });
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!formData.title?.trim() || !formData.promptText?.trim()) return;
@@ -105,6 +194,7 @@ export function PromptFormModal({ form, sections, onSavePrompt }: PromptFormModa
       tags: withEntry(formData.tags, normalizeTag(tagInput)),
       variables: withEntry(formData.variables, normalizeVar(varInput)),
       sharedDocs: withEntry(formData.sharedDocs, normalizeDoc(docInput)),
+      docIds: attachedDocIds,
       recommendedModel: formData.recommendedModel || 'gemini-3.7-flash',
       isFavorite: formData.isFavorite || false,
       usageCount: formData.usageCount || 0,
@@ -405,7 +495,8 @@ export function PromptFormModal({ form, sections, onSavePrompt }: PromptFormModa
               Documentos Compartilhados
             </label>
             <p className="text-2xs text-gray-500 mb-1.5">
-              Cole links de Google Docs, Sheets ou Slides para consultar enquanto testa este prompt.
+              Cole links de Google Docs, Sheets ou Slides ou envie arquivos (PNG, JPG, PDF) para usar ao testar este
+              prompt.
             </p>
             <div className="flex gap-2">
               <input
@@ -450,6 +541,73 @@ export function PromptFormModal({ form, sections, onSavePrompt }: PromptFormModa
                 ))}
               </div>
             )}
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept={ACCEPTED_PROMPT_FILE_INPUT}
+              className="hidden"
+              onChange={handleFileChange}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleFileDrop}
+              className={`mt-2 w-full flex items-center gap-2.5 p-3 rounded-xl border-2 border-dashed bg-surface-muted text-left transition-all ${
+                isDragging ? 'border-primary bg-primary/5' : 'border-gray-300 hover:border-primary'
+              }`}
+            >
+              {uploadingCount > 0 ? (
+                <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin shrink-0" />
+              ) : (
+                <Upload className="w-4 h-4 text-gray-500 shrink-0" />
+              )}
+              <span className="text-xs text-gray-600">
+                {uploadingCount > 0
+                  ? `Enviando ${uploadingCount} arquivo${uploadingCount > 1 ? 's' : ''}...`
+                  : 'Clique ou arraste arquivos (PNG, JPG, PDF, DOCX, XLSX — até 4MB)'}
+              </span>
+            </button>
+            {uploadError && (
+              <p
+                role="alert"
+                className="mt-2 text-xs font-semibold text-danger-600 bg-danger/10 border border-danger/20 rounded-xl px-3.5 py-2.5"
+              >
+                {uploadError}
+              </p>
+            )}
+            {attachedDocs.length > 0 && (
+              <ul aria-label="Arquivos do prompt" className="flex flex-col gap-1.5 mt-2">
+                {attachedDocs.map((doc) => (
+                  <li
+                    key={doc.id}
+                    className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-100 text-gray-700"
+                  >
+                    {doc.fileType.startsWith('image/') && doc.fileData ? (
+                      <img src={doc.fileData} alt="" className="w-5 h-5 rounded object-cover shrink-0" />
+                    ) : (
+                      <FileText className="w-3.5 h-3.5 text-danger shrink-0" />
+                    )}
+                    <span className="flex-1 min-w-0 truncate">{doc.name}</span>
+                    <span className="shrink-0 text-2xs text-gray-500">{formatFileSize(doc.fileSize)}</span>
+                    <button
+                      type="button"
+                      aria-label={`Remover arquivo ${doc.name}`}
+                      onClick={() => removeAttachedDoc(doc.id)}
+                      className="hover:text-danger shrink-0"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {isConfirmingDiscard ? (
@@ -483,7 +641,7 @@ export function PromptFormModal({ form, sections, onSavePrompt }: PromptFormModa
               </button>
               <button
                 type="submit"
-                disabled={isSaving || !formData.title?.trim() || !formData.promptText?.trim()}
+                disabled={isSaving || uploadingCount > 0 || !formData.title?.trim() || !formData.promptText?.trim()}
                 className={buttonClasses({ variant: 'primary' })}
               >
                 {isSaving ? 'Salvando...' : 'Salvar'}

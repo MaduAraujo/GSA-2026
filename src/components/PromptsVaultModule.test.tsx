@@ -14,6 +14,11 @@ const { enhancePromptMock, sendChatMessageMock } = vi.hoisted(() => ({
   enhancePromptMock: vi.fn(),
   sendChatMessageMock: vi.fn(),
 }));
+const { uploadPromptDocFileMock } = vi.hoisted(() => ({ uploadPromptDocFileMock: vi.fn() }));
+vi.mock('../services/supabaseStorage', () => ({
+  SupabaseStorageService: { uploadPromptDocFile: uploadPromptDocFileMock, deletePromptDocFile: vi.fn() },
+}));
+
 vi.mock('../services/aiApi', () => ({
   AiApiService: { enhancePrompt: enhancePromptMock, sendChatMessage: sendChatMessageMock },
 }));
@@ -327,6 +332,79 @@ describe('PromptsVaultModule', () => {
     expect(saved.tags).toEqual(['carreira']);
     expect(saved.variables).toEqual(['TEMA']);
     expect(saved.sharedDocs).toEqual(['https://docs.google.com/d/1']);
+  });
+
+  it('uploads files from the prompt form and links them to the saved prompt', async () => {
+    const user = userEvent.setup();
+    uploadPromptDocFileMock.mockResolvedValue('user/doc.pdf');
+    const onSavePrompt = vi.fn().mockResolvedValue(undefined);
+    const onSavePromptDoc = vi.fn().mockResolvedValue(undefined);
+    renderModule({ onSavePrompt, onSavePromptDoc });
+    await user.click(screen.getByLabelText('Novo prompt'));
+    const dialog = screen.getByRole('dialog');
+
+    await user.type(within(dialog).getByLabelText('Título do Prompt *'), 'Prompt');
+    await user.type(within(dialog).getByLabelText('Texto do Prompt *'), 'Texto');
+    const input = dialog.querySelector('input[type="file"]') as HTMLInputElement;
+    await user.upload(input, new File(['%PDF'], 'edital.pdf', { type: 'application/pdf' }));
+
+    await waitFor(() => expect(onSavePromptDoc).toHaveBeenCalledTimes(1));
+    const doc = onSavePromptDoc.mock.calls[0]![0] as { id: string; name: string };
+    expect(doc.name).toBe('edital.pdf');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(onSavePrompt).toHaveBeenCalledTimes(1));
+    expect((onSavePrompt.mock.calls[0]![0] as PromptItem).docIds).toEqual([doc.id]);
+  });
+
+  it('rejects files over 4MB in the prompt form before uploading', async () => {
+    const user = userEvent.setup();
+    const onSavePromptDoc = vi.fn();
+    renderModule({ onSavePromptDoc });
+    await user.click(screen.getByLabelText('Novo prompt'));
+    const dialog = screen.getByRole('dialog');
+
+    const file = new File(['x'], 'grande.png', { type: 'image/png' });
+    Object.defineProperty(file, 'size', { value: 5 * 1024 * 1024 });
+    await user.upload(dialog.querySelector('input[type="file"]') as HTMLInputElement, file);
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('O limite para teste é 4MB');
+    expect(onSavePromptDoc).not.toHaveBeenCalled();
+  });
+
+  it('offers the prompt files as one-click attachments when testing', async () => {
+    const user = userEvent.setup();
+    sendChatMessageMock.mockResolvedValue('ok');
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(['pdf']) });
+    vi.stubGlobal('fetch', fetchMock);
+    const doc = {
+      id: 'd1',
+      name: 'edital.pdf',
+      filePath: 'u/d1-edital.pdf',
+      fileData: 'https://signed.example/edital.pdf',
+      fileType: 'application/pdf',
+      fileSize: 1000,
+      createdAt: '2026-12-01T00:00:00.000Z',
+    };
+    renderModule({
+      prompts: [makePrompt({ promptText: 'Resuma o edital', docIds: ['d1'] })],
+      promptDocs: [doc, { ...doc, id: 'd2', name: 'outro.pdf' }],
+    });
+    await user.click(screen.getByRole('button', { name: 'Testar prompt com IA' }));
+
+    const list = screen.getByRole('list', { name: 'Arquivos deste prompt' });
+    expect(within(list).queryByText('outro.pdf')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Anexar da biblioteca (1)' })).toBeInTheDocument();
+    await user.click(within(list).getByRole('button', { name: /edital\.pdf/ }));
+    expect(await screen.findByText('Anexo pronto para o teste')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Executar' }));
+    expect(sendChatMessageMock).toHaveBeenCalledWith(
+      'Resuma o edital',
+      undefined,
+      expect.objectContaining({ fileName: 'edital.pdf', mimeType: 'application/pdf' }),
+    );
+    vi.unstubAllGlobals();
   });
 
   it('rejects prompt docs over the 50MB storage limit before uploading', async () => {

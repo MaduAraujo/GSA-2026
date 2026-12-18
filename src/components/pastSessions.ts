@@ -47,7 +47,6 @@ const PROPER_WORDS = new Map(
 const isUpperWord = (word: string) =>
   word === word.toLocaleUpperCase('pt-BR') && word !== word.toLocaleLowerCase('pt-BR');
 
-/** Converte textos (quase) todos em maiúsculas para o padrão do Acervo ("Primeira letra maiúscula"). */
 export const normalizeAllCaps = (text: string): string => {
   const words = text.match(/\p{L}{2,}/gu) ?? [];
   if (words.length === 0) return text;

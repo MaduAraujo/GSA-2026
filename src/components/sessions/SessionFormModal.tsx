@@ -3,6 +3,7 @@ import { useToast } from '../../app/ToastProvider';
 import { buttonClasses } from '../ui/buttonClasses';
 import { Modal, ModalHeader } from '../ui/Modal';
 import { useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react';
+import { useHorizontalScroll } from '../../hooks/useHorizontalScroll';
 import type { AmbassadorSession, SessionFile } from '../../types';
 import { DatePicker } from '../DatePicker';
 import { NumberStepper } from '../NumberStepper';
@@ -41,6 +42,13 @@ export function SessionFormModal({
 }: SessionFormModalProps) {
   const toast = useToast();
   const { formData, setFormData, videoFile, videoPreviewUrl } = form;
+  const typeRowRef = useRef<HTMLDivElement>(null);
+  useHorizontalScroll(typeRowRef);
+  const totalDuration = formData.durationMinutes ?? 0;
+  const durationHours = Math.floor(totalDuration / 60);
+  const durationRestMinutes = totalDuration % 60;
+  const setDuration = (hours: number, minutes: number) =>
+    setFormData((prev) => ({ ...prev, durationMinutes: hours * 60 + minutes || undefined }));
   const labels = sessionTypeLabels(formData);
   const [proofError, setProofError] = useState<string | null>(null);
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
@@ -161,7 +169,10 @@ export function SessionFormModal({
       form.reset();
     } catch (err) {
       console.error(err);
-      toast.show({ message: `Não foi possível salvar a ${labels.noun}. Tente novamente.`, tone: 'error' });
+      toast.show({
+        message: `Não foi possível salvar ${labels.article} ${labels.noun}. Tente novamente.`,
+        tone: 'error',
+      });
     } finally {
       setIsSaving(false);
     }
@@ -205,7 +216,12 @@ export function SessionFormModal({
 
           <div>
             <span className={labelClass}>Tipo *</span>
-            <div role="radiogroup" aria-label="Tipo" className="grid grid-cols-3 gap-2">
+            <div
+              ref={typeRowRef}
+              role="radiogroup"
+              aria-label="Tipo"
+              className="flex gap-2 overflow-x-auto overscroll-x-contain snap-x pb-1 scrollbar-reveal"
+            >
               {SESSION_TYPES.map(({ type }) => {
                 const selected = sessionTypeOf(formData) === type;
                 return (
@@ -215,7 +231,7 @@ export function SessionFormModal({
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setFormData({ ...formData, type })}
-                    className={`px-2 py-2 rounded-xl text-xs font-semibold border transition-all ${
+                    className={`shrink-0 basis-[30%] min-w-28 snap-start px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${
                       selected
                         ? 'bg-success border-success text-white shadow-xs'
                         : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
@@ -242,28 +258,40 @@ export function SessionFormModal({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="session-form-date" className={labelClass}>
+              Dia *
+            </label>
+            <DatePicker
+              id="session-form-date"
+              value={formData.date || ''}
+              onChange={(date) => setFormData({ ...formData, date })}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="session-form-date" className={labelClass}>
-                Dia *
-              </label>
-              <DatePicker
-                id="session-form-date"
-                value={formData.date || ''}
-                onChange={(date) => setFormData({ ...formData, date })}
-              />
-            </div>
-            <div>
-              <label htmlFor="session-form-duration" className={labelClass}>
-                Duração (min)
+              <label htmlFor="session-form-hours" className={labelClass}>
+                Duração (horas)
               </label>
               <NumberStepper
-                id="session-form-duration"
+                id="session-form-hours"
                 min={0}
-                step={15}
-                value={formData.durationMinutes}
-                onChange={(minutes) => setFormData({ ...formData, durationMinutes: minutes || undefined })}
-                onClear={() => setFormData({ ...formData, durationMinutes: undefined })}
+                value={durationHours}
+                onChange={(hours) => setDuration(hours, durationRestMinutes)}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="session-form-minutes" className={labelClass}>
+                Duração (minutos)
+              </label>
+              <NumberStepper
+                id="session-form-minutes"
+                min={0}
+                max={59}
+                value={durationRestMinutes}
+                onChange={(minutes) => setDuration(durationHours, minutes)}
               />
             </div>
           </div>

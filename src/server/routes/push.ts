@@ -2,7 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import * as webpush from 'web-push';
 import { pushTestRequestSchema } from '../../shared/aiSchemas.js';
 import { adminClient, hasVapidKeys, isProduction, VAPID_PUBLIC_KEY } from '../config.js';
-import { HttpError, parseBody, requireAuth } from '../http.js';
+import { HttpError, parseBody, requireAuth, safeEqual } from '../http.js';
 import { runEventReminderPushScan } from './eventReminders.js';
 
 const INACTIVITY_THRESHOLD_DAYS = 7;
@@ -87,7 +87,7 @@ function assertCronAuthorized(req: Request) {
   if (!cronSecret && isProduction) {
     throw new HttpError(500, 'CRON_SECRET não configurado.');
   }
-  if (cronSecret && req.headers.authorization !== `Bearer ${cronSecret}`) {
+  if (cronSecret && !safeEqual(req.headers.authorization ?? '', `Bearer ${cronSecret}`)) {
     throw new HttpError(401, 'Não autorizado.');
   }
 }

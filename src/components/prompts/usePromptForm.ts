@@ -8,6 +8,7 @@ export const DEFAULT_PROMPT_FORM: Partial<PromptItem> = {
   tags: [],
   variables: [],
   sharedDocs: [],
+  docIds: [],
   isFavorite: false,
   usageCount: 0,
 };
@@ -19,6 +20,7 @@ const EDITABLE_FIELDS = [
   'tags',
   'variables',
   'sharedDocs',
+  'docIds',
   'recommendedModel',
 ] as const;
 

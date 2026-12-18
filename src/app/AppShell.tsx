@@ -57,6 +57,7 @@ const CommandPalette = lazy(() => import('../components/CommandPalette').then((m
 const SettingsModal = lazy(() => import('../components/SettingsModal').then((m) => ({ default: m.SettingsModal })));
 
 const PAGE_COMPONENTS: Record<AppPage, LazyExoticComponent<ComponentType>> = {
+  yearbook: lazy(() => import('../components/YearbookPage').then((m) => ({ default: m.YearbookPage }))),
   agenda: lazy(() => import('../components/AgendaPage').then((m) => ({ default: m.AgendaPage }))),
   pastSessions: lazy(() => import('../components/PastSessionsPage').then((m) => ({ default: m.PastSessionsPage }))),
   levels: lazy(() => import('../components/LevelsPage').then((m) => ({ default: m.LevelsPage }))),

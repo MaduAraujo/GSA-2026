@@ -56,7 +56,6 @@ export function buildPortfolioPdf(profile: AmbassadorProfile, certificates: Cert
   return pdf;
 }
 
-/** Gera e baixa o portfólio de certificados em PDF. */
 export function exportPortfolioAsPdf(profile: AmbassadorProfile, certificates: Certificate[]): boolean {
   try {
     const pdf = buildPortfolioPdf(profile, certificates);

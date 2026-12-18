@@ -168,7 +168,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div
           role="group"
           aria-labelledby="nav-group-pages"
-          className="p-2 space-y-1 border-t border-gray-200 dark:border-gray-800"
+          className="sidebar-scroll shrink-0 md:max-h-[40dvh] md:overflow-y-auto p-2 space-y-1 border-t border-gray-200 dark:border-gray-800"
         >
           <SectionLabel id="nav-group-pages" label={PAGE_GROUP_LABEL} collapsed={isCollapsed} />
           {PAGE_ITEMS.map((item) => {

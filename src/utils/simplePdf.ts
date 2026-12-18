@@ -1,29 +1,19 @@
-/**
- * Gerador de PDF mínimo, sem dependências: texto com Helvetica, quebra de linha e de página, linhas
- * horizontais e cores. Gera um arquivo .pdf real, que pode ser baixado em qualquer navegador — inclusive
- * no celular, onde `window.print()` em pop-up ou iframe costuma não fazer nada.
- */
-
 type Rgb = [number, number, number];
 
 export interface TextStyle {
   size?: number;
   bold?: boolean;
   color?: Rgb;
-  /** Recuo à esquerda, em pontos, a partir da margem. */
   indent?: number;
-  /** Espaço extra antes do bloco, em pontos. */
   spaceBefore?: number;
-  /** Altura da linha como múltiplo do tamanho da fonte. */
   lineHeight?: number;
 }
 
-const PAGE_WIDTH = 595.28; // A4
+const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
 const MARGIN = 48;
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
 
-// Larguras AFM (1/1000 em) de Helvetica e Helvetica-Bold para os caracteres 32–126.
 const HELVETICA = [
   278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556,
   556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833,
@@ -39,7 +29,6 @@ const HELVETICA_BOLD = [
   280, 389, 584,
 ];
 
-// Caracteres fora do Latin-1 que existem na WinAnsiEncoding.
 const WIN_ANSI_EXTRA: Record<string, number> = {
   '€': 0x80,
   '‚': 0x82,
@@ -61,7 +50,7 @@ function toWinAnsiCode(char: string): number {
   const code = char.codePointAt(0) ?? 63;
   if (code === 0x09) return 32;
   if ((code >= 32 && code <= 126) || (code >= 0xa0 && code <= 0xff)) return code;
-  return 63; // "?"
+  return 63;
 }
 
 function charWidth(char: string, bold: boolean): number {
@@ -81,7 +70,6 @@ export function textWidth(text: string, size: number, bold = false): number {
   return (total * size) / 1000;
 }
 
-/** Quebra o texto em linhas que cabem em `maxWidth`, respeitando as quebras de linha originais. */
 export function wrapText(text: string, maxWidth: number, size: number, bold = false): string[] {
   const lines: string[] = [];
   for (const paragraph of text.replace(/\r\n?/g, '\n').split('\n')) {
@@ -94,7 +82,6 @@ export function wrapText(text: string, maxWidth: number, size: number, bold = fa
         continue;
       }
       if (current) lines.push(current);
-      // Palavra maior que a linha inteira: quebra por caractere.
       let rest = word;
       while (textWidth(rest, size, bold) > maxWidth) {
         let cut = 1;
@@ -137,12 +124,10 @@ export class SimplePdf {
     this.y = PAGE_HEIGHT - MARGIN;
   }
 
-  /** Começa uma nova página se o bloco de `height` pontos não couber na atual. */
   keepTogether(height: number) {
     if (height < PAGE_HEIGHT - MARGIN * 2) this.ensureSpace(height);
   }
 
-  /** Altura que `text` vai ocupar com o estilo dado. */
   measure(text: string, style: TextStyle = {}): number {
     const size = style.size ?? 11;
     const lines = wrapText(text, CONTENT_WIDTH - (style.indent ?? 0), size, style.bold);
@@ -183,10 +168,9 @@ export class SimplePdf {
     this.y -= height;
   }
 
-  /** Monta o arquivo PDF (todas as partes em ASCII, então o tamanho em bytes é o tamanho da string). */
   toString(title = 'Documento'): string {
     const objects: string[] = [];
-    const add = (body: string) => objects.push(body); // número do objeto (1-based)
+    const add = (body: string) => objects.push(body);
 
     const catalogId = add('');
     const pagesId = add('');
@@ -235,7 +219,6 @@ export function slugifyFileName(value: string): string {
   );
 }
 
-/** Baixa o PDF. Funciona em desktop e celular (no iOS/Android abre o visualizador ou salva em Downloads). */
 export function downloadPdf(pdf: SimplePdf, fileName: string, title?: string): void {
   const url = URL.createObjectURL(pdf.toBlob(title));
   const link = document.createElement('a');

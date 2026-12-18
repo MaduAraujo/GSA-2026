@@ -27,7 +27,6 @@ export function buildPromptsPdf(prompts: PromptItem[]): SimplePdf {
     const blocks: Block[] = [[p.title, { size: 12, bold: true, spaceBefore: 10 }]];
     if (p.section) blocks.push([p.section, { size: 9, bold: true, color: GRAY, spaceBefore: 1 }]);
     if (p.description) blocks.push([p.description, { size: 9.5, color: DARK_GRAY, spaceBefore: 4 }]);
-    // O texto do prompt pode ser longo: só o cabeçalho precisa ficar junto.
     const header = blocks.reduce((h, [text, style]) => h + pdf.measure(text, style), 0);
     pdf.keepTogether(header + 40);
     for (const [text, style] of blocks) pdf.text(text, style);
@@ -40,7 +39,6 @@ export function buildPromptsPdf(prompts: PromptItem[]): SimplePdf {
   return pdf;
 }
 
-/** Gera e baixa os prompts selecionados em PDF. */
 export function exportPromptsAsPdf(prompts: PromptItem[]): boolean {
   try {
     downloadPdf(buildPromptsPdf(prompts), 'prompts-hub-gsa', 'Prompts — Hub GSA');

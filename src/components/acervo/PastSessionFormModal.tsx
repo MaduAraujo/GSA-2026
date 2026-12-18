@@ -28,7 +28,6 @@ const newPerson = (role: PastSessionPerson['role'] = 'Team Leader'): PersonRow =
 });
 
 export function PastSessionFormModal({ onSave, onClose }: PastSessionFormModalProps) {
-  const [series, setSeries] = useState('');
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
   const [people, setPeople] = useState<PersonRow[]>(() => [newPerson()]);
@@ -72,7 +71,6 @@ export function PastSessionFormModal({ onSave, onClose }: PastSessionFormModalPr
       await onSave(
         {
           title: title.trim(),
-          series: series.trim() || undefined,
           date,
           people: people.filter((p) => p.names.trim()).map(({ role, names }) => ({ role, names: names.trim() })),
         },
@@ -99,20 +97,6 @@ export function PastSessionFormModal({ onSave, onClose }: PastSessionFormModalPr
       />
       <div className="overflow-y-auto p-6 sm:p-8">
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="past-session-series" className={labelClass}>
-              Série (opcional)
-            </label>
-            <input
-              id="past-session-series"
-              type="text"
-              maxLength={160}
-              value={series}
-              onChange={(e) => setSeries(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-
           <div>
             <label htmlFor="past-session-title" className={labelClass}>
               Título *
