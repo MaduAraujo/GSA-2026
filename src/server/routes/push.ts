@@ -3,6 +3,7 @@ import * as webpush from 'web-push';
 import { pushTestRequestSchema } from '../../shared/aiSchemas.js';
 import { adminClient, hasVapidKeys, isProduction, VAPID_PUBLIC_KEY } from '../config.js';
 import { HttpError, parseBody, requireAuth, safeEqual } from '../http.js';
+import { runDeadlineReminderPushScan } from './deadlineReminders.js';
 import { runEventReminderPushScan } from './eventReminders.js';
 
 const INACTIVITY_THRESHOLD_DAYS = 7;
@@ -100,8 +101,8 @@ async function handleInactivityScan(req: Request, res: Response) {
 
 async function handleEventReminders(req: Request, res: Response) {
   assertCronAuthorized(req);
-  const result = await runEventReminderPushScan();
-  res.json({ success: true, ...result });
+  const [events, deadlines] = await Promise.all([runEventReminderPushScan(), runDeadlineReminderPushScan()]);
+  res.json({ success: true, sent: events.sent, deadlinesSent: deadlines.sent });
 }
 
 cronRouter.get('/inactivity-scan', handleInactivityScan);

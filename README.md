@@ -29,11 +29,17 @@
 
 ## Sobre o Projeto
 
-O **Hub GSA** é um sistema web + PWA para os Embaixadores(as) Estudantis do Google 2026. Ele reúne num só lugar o que o programa proporciona: certificados e badges, prompts, posts, desafios, sessões, galeria, pontuação semanal, prazos e um portfólio público para compartilhar as conquistas.
-
-Antes do Hub, essas informações ficavam espalhadas entre planilhas, pastas no Drive, formulários e grupos de mensagem. O Hub organiza tudo por embaixador(a), lembra dos prazos e transforma o histórico do programa em um portfólio pronto para mostrar.
+O **Hub GSA** é um sistema web + PWA para os Embaixadores(as) Estudantis do Google 2026. Ele reúne num só lugar o que o programa proporciona: certificados, badges, biblioteca de prompts, posts, desafios, sessões, conversa com Googlers, masterclass, prazos, pontuação e acervo de encontros.
 
 > **Nota de Escopo:** o Hub é uma ferramenta pessoal de cada embaixador(a). Não é um produto oficial do Google e não substitui os canais oficiais do programa.
+
+### Problema
+
+Antes do Hub, a rotina do programa era marcada pela fragmentação: entregas, avisos e materiais ficavam espalhados entre planilhas, pastas no Drive, formulários e grupos de mensagens. Além da dificuldade de acompanhar tudo no dia a dia, existia uma perda definitiva no encerramento da jornada: ao final do programa, o acesso ao site oficial era encerrado no último dia do mês de conclusão, fazendo com que o(a) embaixador(a) perdesse os materiais, registros e conquistas acumulados ao longo dos meses.
+
+### Solução
+
+O Hub resolve esses dois gargalos de uma só vez. Ele centraliza toda a experiência por perfil de embaixador(a), envia lembretes de prazos, entregas e eventos presenciais e preserva todo o acervo construído ao longo dos meses. Mais do que um organizador, o Hub transforma o histórico do programa em um portfólio permanente e pronto para compartilhar — garantindo que o impacto, os certificados e os aprendizados continuem acessíveis e valorizados na carreira de cada participante muito depois do fim do ciclo.
 
 ### Demonstração
 
@@ -139,7 +145,7 @@ Antes do Hub, essas informações ficavam espalhadas entre planilhas, pastas no 
 
 <table>
 <tr>
-<td align="center" width="50%"><img src="README/anuario.png" alt="Anuário" width="440"><br><em>Anuário</em></td>
+<td align="center" width="50%"><img src="README/anuario.png" alt="Capa do Anuário 2026" height="275"><br><em>Anuário</em></td>
 <td align="center" width="50%"><img src="README/agenda.png" alt="Agenda" width="440"><br><em>Agenda</em></td>
 </tr>
 <tr>
@@ -185,20 +191,20 @@ As abas ficam agrupadas na barra lateral (no celular, as principais ficam na bar
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Sessões**          | Registro das sessões conduzidas, separadas por tipo (Conversa, Masterclass, Sessão e Encontro), com duração em horas e minutos, ferramentas usadas, materiais e mídia |
 | **Desafios**         | Desafios do programa por tipo e status, com plataforma, link da publicação e fotos, vídeos e músicas                                                                  |
-| **Prazos**           | Entregas do programa por semana, com pontos e aviso de atraso                                                                                                         |
+| **Prazos**           | Entregas do programa por semana, com pontos, aviso de atraso e lembretes push 3 dias antes, na véspera e no dia                                                       |
 | **Grupo de Estudos** | Eventos organizados pelo(a) embaixador(a)                                                                                                                             |
 | **Evento**           | Encontros presenciais com data, horário, local e estado, com contagem regressiva e lembretes push                                                                     |
 
 **Informações**
 
-| Página                  | Descrição                                                                              |
-| ----------------------- | -------------------------------------------------------------------------------------- |
-| **Anuário**             | Upload do anuário em PDF (até 50 MB), exibido na própria página depois do envio        |
-| **Agenda**              | Calendário do programa                                                                 |
-| **Acervo de Encontros** | Encontros anteriores, cada um com resumo; dá para adicionar os seus próprios encontros |
-| **Níveis**              | Níveis do programa, o nível atual e o próximo marco                                    |
-| **Diretrizes**          | Regras e boas práticas do programa                                                     |
-| **Suporte**             | Canal de contato com a equipe                                                          |
+| Página                  | Descrição                                                                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Anuário**             | Upload do anuário em PDF (até 50 MB), exibido como livro: capa centralizada, páginas em pares no computador e uma por vez no celular, com setas, teclado ou deslize |
+| **Agenda**              | Calendário do programa                                                                                                                                              |
+| **Acervo de Encontros** | Encontros anteriores, cada um com resumo; dá para adicionar os seus próprios encontros                                                                              |
+| **Níveis**              | Níveis do programa, o nível atual e o próximo marco                                                                                                                 |
+| **Diretrizes**          | Regras e boas práticas do programa                                                                                                                                  |
+| **Suporte**             | Canal de contato com a equipe                                                                                                                                       |
 
 Além das abas, há a página inicial pública, o **portfólio público**, perfil, configurações (tema claro e escuro) e notificações push.
 
@@ -227,7 +233,7 @@ O Hub usa a API da [Groq](https://groq.com/), sempre pelo servidor: a chave da I
 ### Visão Geral
 
 <p align="center">
-  <img src="README/arquitetura.svg" alt="Diagrama de arquitetura: o navegador (PWA) carrega o front estático da Vercel, chama a API Express com o JWT do usuário e fala direto com o Supabase (Auth, PostgreSQL e Storage). A API usa a service_role no Supabase, chama a Groq para a IA e envia notificações Web Push; dois crons diários da Vercel acionam o aviso de inatividade e os lembretes de eventos" width="840">
+  <img src="README/arquitetura.svg" alt="Diagrama de arquitetura: o navegador (PWA) carrega o front estático da Vercel, chama a API Express com o JWT do usuário e fala direto com o Supabase (Auth, PostgreSQL e Storage). A API usa a service_role no Supabase, chama a Groq para a IA e envia notificações Web Push; dois crons diários da Vercel acionam o aviso de inatividade e os lembretes de eventos e prazos" width="840">
   <br><em>Arquitetura</em>
 </p>
 
@@ -245,23 +251,23 @@ O navegador fala direto com o Supabase para os dados do dia a dia, usando o toke
 
 ### Stack
 
-| Camada                      | Tecnologias                                                                                                           |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| **Front-end**               | React 19 (React Compiler), React Router 8, TanStack Query 5, Tailwind 4, Motion, lucide-react                         |
-| **Build**                   | Vite 8 (Rolldown), vite-plugin-pwa (Workbox)                                                                          |
-| **Back-end**                | Express 5 (local) e Vercel Functions (produção), Zod, Helmet, web-push                                                |
-| **Dados e auth**            | [Supabase](https://supabase.com/): PostgreSQL com RLS, Auth e Storage                                                 |
-| **Inteligência Artificial** | API da [Groq](https://groq.com/) (`groq-sdk`)                                                                         |
-| **Bibliotecas**             | ExcelJS (planilhas) · mammoth e pdf-parse (leitura de documentos anexados à IA) · canvas-confetti                     |
-| **Qualidade**               | TypeScript estrito · ESLint · Prettier · Vitest + Testing Library · Playwright · Husky + lint-staged · GitHub Actions |
-| **Observação**              | Sentry (opcional)                                                                                                     |
-| **Hospedagem**              | Vercel (front e API) e Supabase (banco, auth e arquivos)                                                              |
+| Camada                      | Tecnologias                                                                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Front-end**               | React 19 (React Compiler), React Router 8, TanStack Query 5, Tailwind 4, Motion, lucide-react                                  |
+| **Build**                   | Vite 8 (Rolldown), vite-plugin-pwa (Workbox)                                                                                   |
+| **Back-end**                | Express 5 (local) e Vercel Functions (produção), Zod, Helmet, web-push                                                         |
+| **Dados e auth**            | [Supabase](https://supabase.com/): PostgreSQL com RLS, Auth e Storage                                                          |
+| **Inteligência Artificial** | API da [Groq](https://groq.com/) (`groq-sdk`)                                                                                  |
+| **Bibliotecas**             | ExcelJS (planilhas) · mammoth e pdf-parse (leitura de documentos anexados à IA) · pdf.js (leitor do anuário) · canvas-confetti |
+| **Qualidade**               | TypeScript estrito · ESLint · Prettier · Vitest + Testing Library · Playwright · Husky + lint-staged · GitHub Actions          |
+| **Observação**              | Sentry (opcional)                                                                                                              |
+| **Hospedagem**              | Vercel (front e API) e Supabase (banco, auth e arquivos)                                                                       |
 
 ### Features e Qualidade
 
 - **Isolamento por usuário.** RLS em todas as tabelas. O portfólio público não abre o banco para anônimos: ele passa pela rota `/api/portfolio/:slug`, que só devolve o que a pessoa marcou como visível.
 - **Offline e instalável.** PWA com precache dos assets e cache das consultas salvo no aparelho, então as telas abrem mesmo sem conexão.
-- **Lembretes.** Notificações push e dois crons diários: um avisa quem está há 7 dias sem publicar e o outro manda a contagem regressiva dos eventos presenciais cadastrados, com alerta no dia.
+- **Lembretes.** Notificações push e dois crons diários: um avisa quem está há 7 dias sem publicar e o outro manda a contagem regressiva dos eventos presenciais cadastrados, com alerta no dia, e lembra dos prazos não concluídos 3 dias antes, na véspera e no dia (num único aviso quando há vários).
 - **Confirmação antes de excluir.** Toda exclusão abre um card que pede para confirmar ou cancelar, para nada ser apagado por engano.
 - **Estado na URL.** Filtros e buscas ficam na URL, então uma tela filtrada pode ser compartilhada ou recarregada.
 - **Acessibilidade.** Foco visível, armadilha de foco nos modais e navegação por teclado.

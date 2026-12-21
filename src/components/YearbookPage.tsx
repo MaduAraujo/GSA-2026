@@ -3,6 +3,7 @@ import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { errorMessage } from '../utils/errors';
 import { buttonClasses } from './ui/buttonClasses';
 import { useUploadYearbook, useYearbook } from './yearbook/useYearbook';
+import { YearbookFlipbook } from './yearbook/YearbookFlipbook';
 
 export const MAX_YEARBOOK_SIZE_BYTES = 50 * 1024 * 1024;
 
@@ -109,11 +110,7 @@ export function YearbookPage() {
           {fileInput}
         </div>
         {errorBox}
-        <iframe
-          title="Anuário"
-          src={yearbook.data.url}
-          className="w-full h-[calc(100vh-14rem)] min-h-120 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white"
-        />
+        <YearbookFlipbook key={yearbook.data.updatedAt ?? yearbook.data.url} url={yearbook.data.url} />
       </section>
     );
   }

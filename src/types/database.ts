@@ -420,6 +420,7 @@ export type Database = {
           date: string
           id: string
           is_completed: boolean
+          last_notified_on: string | null
           notes: string | null
           points: number | null
           title: string
@@ -433,6 +434,7 @@ export type Database = {
           date: string
           id?: string
           is_completed?: boolean
+          last_notified_on?: string | null
           notes?: string | null
           points?: number | null
           title: string
@@ -446,6 +448,7 @@ export type Database = {
           date?: string
           id?: string
           is_completed?: boolean
+          last_notified_on?: string | null
           notes?: string | null
           points?: number | null
           title?: string

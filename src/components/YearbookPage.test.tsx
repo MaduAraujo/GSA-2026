@@ -12,6 +12,9 @@ const storage = vi.hoisted(() => ({
 
 vi.mock('../app/AuthProvider', () => ({ useAuth: () => ({ userId: 'user-1' }) }));
 vi.mock('../services/supabaseStorage', () => ({ SupabaseStorageService: storage }));
+vi.mock('./yearbook/YearbookFlipbook', () => ({
+  YearbookFlipbook: ({ url }: { url: string }) => <div role="region" aria-label="Leitor do anuário" data-url={url} />,
+}));
 
 function render(ui: ReactElement) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -26,7 +29,7 @@ describe('YearbookPage', () => {
     render(<YearbookPage />);
     expect(await screen.findByRole('button', { name: /Envie o anuário/ })).toBeInTheDocument();
     expect(screen.getByLabelText('Arquivo do anuário (PDF)')).toHaveAttribute('accept', 'application/pdf,.pdf');
-    expect(screen.queryByTitle('Anuário')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Leitor do anuário' })).not.toBeInTheDocument();
   });
 
   it('rejects files that are not PDF', async () => {
@@ -49,7 +52,10 @@ describe('YearbookPage', () => {
     await user.upload(await screen.findByLabelText('Arquivo do anuário (PDF)'), file);
 
     await waitFor(() => expect(storage.uploadYearbook).toHaveBeenCalledWith(file));
-    expect(await screen.findByTitle('Anuário')).toHaveAttribute('src', 'https://signed.example/anuario.pdf');
+    expect(await screen.findByRole('region', { name: 'Leitor do anuário' })).toHaveAttribute(
+      'data-url',
+      'https://signed.example/anuario.pdf',
+    );
     expect(screen.getByRole('button', { name: /Substituir PDF/ })).toBeInTheDocument();
   });
 });
